@@ -829,24 +829,13 @@
       _deleteNodeInternal(nodeId);
     }
 
-    function _resetRoomForm() {
-      if (domCache.roomId) {
-        domCache.roomId.value = "";
-        delete domCache.roomId.dataset.manualEdited;
-      }
-      if (domCache.roomName) domCache.roomName.value = "";
-      if (domCache.roomCategory) domCache.roomCategory.selectedIndex = 0;
-      if (domCache.roomNode) domCache.roomNode.value = "";
-      if (domCache.roomFormTitle) domCache.roomFormTitle.innerHTML = '<i class="fa-solid fa-plus-circle"></i> Tambah / Edit Ruangan';
-      selectedNodeId = null;
-      renderDevMapElements();
-      updateDevPanelContent();
-    }
-
     function deleteRoom(roomId) {
       if (!roomId) return;
       recordState();
       var roomList = getActiveRooms();
+      var nodes = getActiveNodes();
+      var edges = getActiveEdges();
+
       var rIdx = roomList.findIndex(function (r) { return r.id === roomId; });
       if (rIdx === -1) {
         rIdx = roomList.findIndex(function (r) {
@@ -867,12 +856,22 @@
       }
 
       if (assocNode) {
-        _deleteNodeInternal(assocNode);
-      } else {
-        renderDevMapElements();
-        updateDevPanelContent();
-        saveDevDataToStorage();
+        var nIdx = nodes.findIndex(function (n) { return n.id === assocNode; });
+        if (nIdx !== -1) nodes.splice(nIdx, 1);
+        for (var i = edges.length - 1; i >= 0; i--) {
+          if (edges[i][0] === assocNode || edges[i][1] === assocNode) {
+            edges.splice(i, 1);
+          }
+        }
       }
+
+      if (selectedNodeId === assocNode || selectedNodeId === roomId) selectedNodeId = null;
+
+      _resetRoomForm(true);
+      renderDevMapElements();
+      updateDevPanelContent();
+      saveDevDataToStorage(false);
+
       showDevToast("✔ Ruangan " + escapeHtml(roomName) + " Berhasil Dihapus", "#ef4444");
     }
 
@@ -1739,48 +1738,40 @@
     }
 
     function _bindPanelDelegation() {
-      var nodeList = domCache.nodeList;
-      if (nodeList) {
-        nodeList.addEventListener("click", function (e) {
-          var item = e.target.closest("[data-node-id]");
-          if (item) {
-            var nodeId = item.getAttribute("data-node-id");
-            if (nodeId) _devSelectNode(nodeId);
-          }
-        });
-      }
+      document.addEventListener("click", function (e) {
+        var delBtn = e.target.closest("[data-del-room]");
+        if (delBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          var delId = delBtn.getAttribute("data-del-room");
+          if (delId) deleteRoom(delId);
+          return;
+        }
 
-      var edgeList = domCache.edgeList;
-      if (edgeList) {
-        edgeList.addEventListener("click", function (e) {
-          var delBtn = e.target.closest("[data-edge-idx]");
-          if (delBtn) {
-            var idx = parseInt(delBtn.getAttribute("data-edge-idx"), 10);
-            if (!isNaN(idx)) deleteEdge(idx);
-          }
-        });
-      }
+        var roomItem = e.target.closest("[data-room-id]");
+        if (roomItem && !e.target.closest("button") && !e.target.closest("input") && !e.target.closest("select")) {
+          e.preventDefault();
+          var roomId = roomItem.getAttribute("data-room-id");
+          if (roomId) _devEditRoom(roomId);
+          return;
+        }
 
-      var roomListEl = domCache.roomList;
-      if (roomListEl) {
-        roomListEl.addEventListener("click", function (e) {
-          var delBtn = e.target.closest("[data-del-room]");
-          if (delBtn) {
-            e.stopPropagation();
-            var delId = delBtn.getAttribute("data-del-room");
-            if (delId) {
-              deleteRoom(delId);
-              _resetRoomForm();
-            }
-            return;
-          }
-          var item = e.target.closest("[data-room-id]");
-          if (item) {
-            var roomId = item.getAttribute("data-room-id");
-            if (roomId) _devEditRoom(roomId);
-          }
-        });
-      }
+        var delEdgeBtn = e.target.closest("[data-edge-idx]");
+        if (delEdgeBtn) {
+          e.preventDefault();
+          var edgeIdx = parseInt(delEdgeBtn.getAttribute("data-edge-idx"), 10);
+          if (!isNaN(edgeIdx)) deleteEdge(edgeIdx);
+          return;
+        }
+
+        var nodeItem = e.target.closest("[data-node-id]");
+        if (nodeItem && !e.target.closest("button")) {
+          e.preventDefault();
+          var nodeId = nodeItem.getAttribute("data-node-id");
+          if (nodeId) _devSelectNode(nodeId);
+          return;
+        }
+      });
 
       updateDevPanelContent();
     }
@@ -2610,7 +2601,8 @@
     }
 
     function _devEditRoom(roomId) {
-      var room = getActiveRooms().find(function (r) { return r.id === roomId; });
+      var roomList = getActiveRooms();
+      var room = roomList.find(function (r) { return r.id === roomId; });
       if (!room) return;
 
       switchTab("tabRooms");
@@ -2623,28 +2615,33 @@
         try { editForm.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
       }
 
-      if (domCache.roomFormTitle) {
-        domCache.roomFormTitle.innerHTML = '<i class="fa-solid fa-pen-to-square" style="color:#2563eb"></i> Edit: ' + escapeHtml(room.name || room.id);
+      var rTitle = domCache.roomFormTitle || document.getElementById("devRoomFormTitle");
+      var rId = domCache.roomId || document.getElementById("devRoomId");
+      var rName = domCache.roomName || document.getElementById("devRoomName");
+      var rCat = domCache.roomCategory || document.getElementById("devRoomCategory");
+      var rFloor = domCache.roomFloor || document.getElementById("devRoomFloor");
+      var rNode = domCache.roomNode || document.getElementById("devRoomNode");
+
+      if (rTitle) {
+        rTitle.innerHTML = '<i class="fa-solid fa-pen-to-square" style="color:#2563eb"></i> Edit: ' + escapeHtml(room.name || room.id);
       }
 
-      if (domCache.roomId) {
-        domCache.roomId.value = room.id;
-        domCache.roomId.dataset.manualEdited = "true";
+      if (rId) {
+        rId.value = room.id;
+        rId.dataset.manualEdited = "true";
       }
-      if (domCache.roomName) domCache.roomName.value = room.name;
-      if (domCache.roomCategory) domCache.roomCategory.value = room.category || "fasilitas";
-      if (domCache.roomFloor) domCache.roomFloor.value = String(room.floor || 1);
+      if (rName) rName.value = room.name || "";
+      if (rCat) rCat.value = room.category || "fasilitas";
+      if (rFloor) rFloor.value = String(room.floor || 1);
 
-      // #12 — Ensure node options are populated before setting value
-      var roomNodeSelect = domCache.roomNode;
-      if (roomNodeSelect) {
+      if (rNode) {
         var nodes = getActiveNodes();
         var optHtml = '<option value="">-- Pilih Node --</option>';
         nodes.forEach(function (n) {
           optHtml += '<option value="' + escapeHtml(n.id) + '">' + escapeHtml(n.id) + '</option>';
         });
-        roomNodeSelect.innerHTML = optHtml;
-        roomNodeSelect.value = room.node || "";
+        rNode.innerHTML = optHtml;
+        rNode.value = room.node || "";
       }
 
       if (room.node) {
@@ -2656,16 +2653,27 @@
     }
 
     function _resetRoomForm(hide) {
-      if (domCache.roomId) { domCache.roomId.value = ""; delete domCache.roomId.dataset.manualEdited; }
-      if (domCache.roomName) domCache.roomName.value = "";
-      if (domCache.roomCategory) domCache.roomCategory.selectedIndex = 0;
-      if (domCache.roomFloor) domCache.roomFloor.value = String(getCurrentDevFloor());
-      if (domCache.roomNode) domCache.roomNode.value = "";
-      if (domCache.roomFormTitle) domCache.roomFormTitle.innerHTML = '<i class="fa-solid fa-plus-circle" style="color:#2563eb"></i> Tambah Ruangan Baru';
-      
+      var rId = domCache.roomId || document.getElementById("devRoomId");
+      var rName = domCache.roomName || document.getElementById("devRoomName");
+      var rCat = domCache.roomCategory || document.getElementById("devRoomCategory");
+      var rFloor = domCache.roomFloor || document.getElementById("devRoomFloor");
+      var rNode = domCache.roomNode || document.getElementById("devRoomNode");
+      var rTitle = domCache.roomFormTitle || document.getElementById("devRoomFormTitle");
       var editForm = domCache.roomEditForm || document.getElementById("devRoomEditForm");
-      if (editForm && hide !== false) editForm.style.display = "none";
-      
+
+      if (rId) { rId.value = ""; delete rId.dataset.manualEdited; }
+      if (rName) rName.value = "";
+      if (rCat) rCat.selectedIndex = 0;
+      if (rFloor) rFloor.value = String(getCurrentDevFloor());
+      if (rNode) rNode.value = "";
+      if (rTitle) rTitle.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit Ruangan';
+
+      if (editForm && hide !== false) {
+        editForm.style.display = "none";
+      }
+
+      selectedNodeId = null;
+      renderDevMapElements();
       updateDevPanelContent();
     }
 
