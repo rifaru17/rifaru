@@ -167,6 +167,9 @@
       domCache.roomCategory = document.getElementById("devRoomCategory");
       domCache.roomFloor = document.getElementById("devRoomFloor");
       domCache.roomNode = document.getElementById("devRoomNode");
+      domCache.roomEditForm = document.getElementById("devRoomEditForm");
+      domCache.btnOpenAddRoom = document.getElementById("btnDevOpenAddRoomForm");
+      domCache.btnCloseRoomForm = document.getElementById("btnDevCloseRoomForm");
       domCache.btnResetRoomForm = document.getElementById("btnResetRoomForm");
       domCache.exportTextarea = document.getElementById("devExportTextarea");
       domCache.btnPanSelectedNode = document.getElementById("btnPanSelectedNode");
@@ -1118,10 +1121,14 @@
         '        <button type="button" class="dev-filter-chip" data-filter="1">Lt 1 (<span id="devFilterRoom1Count">0</span>)</button>',
         '        <button type="button" class="dev-filter-chip" data-filter="2">Lt 2 (<span id="devFilterRoom2Count">0</span>)</button>',
         '      </div>',
-        '      <div class="dev-form-group" style="margin-bottom:10px;"><input type="text" class="dev-input" id="devRoomSearch" placeholder="Cari nama ruangan, poli, instalasi..."></div>',
-        '      <div id="devRoomEditForm" class="dev-inspector-card" style="margin-bottom:12px;">',
+        '      <div style="display:flex;gap:6px;margin-bottom:10px;">',
+        '        <input type="text" class="dev-input" id="devRoomSearch" placeholder="Cari nama ruangan, poli, instalasi..." style="flex:1;">',
+        '        <button type="button" class="dev-btn dev-btn-primary" id="btnDevOpenAddRoomForm" title="Tambah Ruangan Baru" style="padding:0 12px;font-size:0.8rem;white-space:nowrap;"><i class="fa-solid fa-plus"></i> <span>Tambah</span></button>',
+        '      </div>',
+        '      <div id="devRoomEditForm" class="dev-inspector-card" style="display:none;margin-bottom:12px;">',
         '        <div class="dev-inspector-title" style="margin-bottom:8px;">',
         '          <span id="devRoomFormTitle"><i class="fa-solid fa-pen-to-square"></i> Tambah / Edit Ruangan</span>',
+        '          <button type="button" class="dev-panel-close-btn" id="btnDevCloseRoomForm" style="width:24px;height:24px;font-size:0.75rem;" title="Tutup Form"><i class="fa-solid fa-xmark"></i></button>',
         '        </div>',
         '        <div class="dev-form-group"><label class="dev-form-label"><span>Nama Ruangan</span></label><input type="text" class="dev-input" id="devRoomName" placeholder="contoh: Poli Penyakit Dalam"></div>',
         '        <div class="dev-form-group"><label class="dev-form-label"><span>ID Sistem</span></label><input type="text" class="dev-input" id="devRoomId" placeholder="contoh: poli_dalam"></div>',
@@ -1133,7 +1140,7 @@
         '        <div class="dev-action-row" style="margin-bottom:0;gap:6px;">',
         '          <button type="button" class="dev-btn dev-btn-primary" id="btnSaveRoomData" title="Simpan Ruangan"><i class="fa-solid fa-floppy-disk"></i> <span>Simpan</span></button>',
         '          <button type="button" class="dev-btn dev-btn-danger" id="btnDeleteRoomData" title="Hapus Ruangan"><i class="fa-solid fa-trash"></i> <span>Hapus</span></button>',
-        '          <button type="button" class="dev-btn dev-btn-secondary" id="btnResetRoomForm" title="Reset Form"><i class="fa-solid fa-rotate-left"></i> <span>Reset</span></button>',
+        '          <button type="button" class="dev-btn dev-btn-secondary" id="btnResetRoomForm" title="Batal & Tutup"><i class="fa-solid fa-xmark"></i> <span>Tutup</span></button>',
         '        </div>',
         '      </div>',
         '      <div class="dev-item-list" id="devRoomList"></div>',
@@ -1290,11 +1297,29 @@
         });
       }
 
-      // ─── Reset Room Form ───
+      // ─── Open & Close Add/Edit Room Form ───
+      if (domCache.btnOpenAddRoom) {
+        domCache.btnOpenAddRoom.addEventListener("click", function (e) {
+          e.preventDefault();
+          _resetRoomForm(false);
+          if (domCache.roomFormTitle) domCache.roomFormTitle.innerHTML = '<i class="fa-solid fa-plus-circle" style="color:#2563eb"></i> Tambah Ruangan Baru';
+          if (domCache.roomEditForm) domCache.roomEditForm.style.display = "block";
+          if (domCache.roomName) domCache.roomName.focus();
+        });
+      }
+
+      if (domCache.btnCloseRoomForm) {
+        domCache.btnCloseRoomForm.addEventListener("click", function (e) {
+          e.preventDefault();
+          _resetRoomForm(true);
+        });
+      }
+
+      // ─── Reset / Close Room Form ───
       if (domCache.btnResetRoomForm) {
         domCache.btnResetRoomForm.addEventListener("click", function (e) {
           e.preventDefault();
-          _resetRoomForm();
+          _resetRoomForm(true);
         });
       }
 
@@ -1474,7 +1499,7 @@
             });
           }
           renderDevMapElements();
-          updateDevPanelContent();
+          _resetRoomForm(true);
           showDevToast("✔ Ruangan " + escapeHtml(rName) + " berhasil disimpan!", "#10b981");
         });
       }
@@ -2585,6 +2610,12 @@
       var panel = domCache.panel || document.getElementById("devPanel");
       if (panel) panel.classList.remove("collapsed");
 
+      var editForm = domCache.roomEditForm || document.getElementById("devRoomEditForm");
+      if (editForm) {
+        editForm.style.display = "block";
+        try { editForm.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+      }
+
       if (domCache.roomFormTitle) {
         domCache.roomFormTitle.innerHTML = '<i class="fa-solid fa-pen-to-square" style="color:#2563eb"></i> Edit: ' + escapeHtml(room.name || room.id);
       }
@@ -2617,13 +2648,17 @@
       if (room.coords) safePanTo(room.coords);
     }
 
-    function _resetRoomForm() {
+    function _resetRoomForm(hide) {
       if (domCache.roomId) { domCache.roomId.value = ""; delete domCache.roomId.dataset.manualEdited; }
       if (domCache.roomName) domCache.roomName.value = "";
       if (domCache.roomCategory) domCache.roomCategory.selectedIndex = 0;
       if (domCache.roomFloor) domCache.roomFloor.value = String(getCurrentDevFloor());
       if (domCache.roomNode) domCache.roomNode.value = "";
-      if (domCache.roomFormTitle) domCache.roomFormTitle.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Tambah / Edit Ruangan';
+      if (domCache.roomFormTitle) domCache.roomFormTitle.innerHTML = '<i class="fa-solid fa-plus-circle" style="color:#2563eb"></i> Tambah Ruangan Baru';
+      
+      var editForm = domCache.roomEditForm || document.getElementById("devRoomEditForm");
+      if (editForm && hide !== false) editForm.style.display = "none";
+      
       updateDevPanelContent();
     }
 
