@@ -169,15 +169,6 @@
       domCache.roomNode = document.getElementById("devRoomNode");
       domCache.btnResetRoomForm = document.getElementById("btnResetRoomForm");
       domCache.exportTextarea = document.getElementById("devExportTextarea");
-      domCache.gridAngle = document.getElementById("devGridAngle");
-      domCache.gridBoxSize = document.getElementById("devGridBoxSize");
-      domCache.gridOffsetX = document.getElementById("devGridOffsetX");
-      domCache.gridOffsetY = document.getElementById("devGridOffsetY");
-      domCache.gridOpacity = document.getElementById("devGridOpacity");
-      domCache.gridOpacityVal = document.getElementById("devGridOpacityVal");
-      domCache.gridSnapEnable = document.getElementById("devGridSnapEnable");
-      domCache.btnQuickAddNode = document.getElementById("btnDevQuickAddNode");
-      domCache.btnQuickAddRoom = document.getElementById("btnDevQuickAddRoom");
       domCache.btnPanSelectedNode = document.getElementById("btnPanSelectedNode");
     }
 
@@ -1116,43 +1107,15 @@
         '  </div>',
         '',
         '  <div class="dev-tabs">',
-        '    <button type="button" class="dev-tab-btn active" data-tab="tabGrid" title="Pengaturan Grid"><i class="fa-solid fa-ruler-combined"></i> <span>Grid</span></button>',
-        '    <button type="button" class="dev-tab-btn" data-tab="tabNodes" title="Daftar Nodes"><i class="fa-solid fa-location-dot"></i> <span>Nodes</span> <span class="dev-tab-badge" id="devTabNodeCount">' + nodes.length + '</span></button>',
+        '    <button type="button" class="dev-tab-btn active" data-tab="tabNodes" title="Daftar Nodes"><i class="fa-solid fa-location-dot"></i> <span>Nodes</span> <span class="dev-tab-badge" id="devTabNodeCount">' + nodes.length + '</span></button>',
         '    <button type="button" class="dev-tab-btn" data-tab="tabEdges" title="Daftar Edges/Jalur"><i class="fa-solid fa-diagram-project"></i> <span>Edges</span> <span class="dev-tab-badge" id="devTabEdgeCount">' + edges.length + '</span></button>',
         '    <button type="button" class="dev-tab-btn" data-tab="tabRooms" title="Daftar Ruangan"><i class="fa-solid fa-door-open"></i> <span>Ruang</span> <span class="dev-tab-badge" id="devTabRoomCount">' + roomList.length + '</span></button>',
         '    <button type="button" class="dev-tab-btn" data-tab="tabExport" title="Cloud & Backup"><i class="fa-solid fa-cloud-arrow-up"></i> <span>Cloud</span></button>',
         '  </div>',
         '',
         '  <div class="dev-panel-body">',
-        '    <!-- GRID TAB -->',
-        '    <div class="dev-tab-content active" id="tabGrid">',
-        '      <div class="dev-alert dev-alert-info">',
-        '        <strong><i class="fa-solid fa-lock"></i> Parameter Grid Terkunci (AGENTS.md):</strong><br>',
-        '        Lt. 1: 48&deg; · Lt. 2: 47&deg; · Ukuran: 5px · Offset: (5px, -0.5px)',
-        '      </div>',
-        '      <div class="dev-form-group"><label class="dev-form-label"><span>Sudut Miring Grid (&deg;)</span></label><input type="number" class="dev-input" id="devGridAngle" value="' + devGridParams.angle + '" step="1"></div>',
-        '      <div class="dev-form-group"><label class="dev-form-label"><span>Ukuran Kotak (px)</span></label><input type="number" class="dev-input" id="devGridBoxSize" value="' + devGridParams.boxSize + '" step="1" min="1"></div>',
-        '      <div class="dev-form-group"><label class="dev-form-label"><span>Geser X (px)</span></label><input type="number" class="dev-input" id="devGridOffsetX" value="' + devGridParams.offsetX + '" step="0.5"></div>',
-        '      <div class="dev-form-group"><label class="dev-form-label"><span>Geser Y (px)</span></label><input type="number" class="dev-input" id="devGridOffsetY" value="' + devGridParams.offsetY + '" step="0.5"></div>',
-        '      <div class="dev-form-group">',
-        '        <label class="dev-form-label"><span>Opasitas Grid Overlay</span><span class="dev-form-label-val" id="devGridOpacityVal">' + Math.round(devGridParams.opacity * 100) + '%</span></label>',
-        '        <input type="range" class="dev-range-slider" id="devGridOpacity" min="0.1" max="1" step="0.05" value="' + devGridParams.opacity + '">',
-        '      </div>',
-        '      <div class="dev-switch-row">',
-        '        <label class="dev-switch-label" for="devGridSnapEnable"><i class="fa-solid fa-magnet" style="color:#2563eb"></i> Auto Snap to Angled Grid</label>',
-        '        <label class="dev-switch">',
-        '          <input type="checkbox" id="devGridSnapEnable" ' + (devGridParams.enabled ? "checked" : "") + '>',
-        '          <span class="dev-switch-slider"></span>',
-        '        </label>',
-        '      </div>',
-        '      <div class="dev-action-row" style="margin-top:14px;">',
-        '        <button type="button" class="dev-btn dev-btn-secondary" id="btnDevQuickAddNode" title="Tambah Node di Tengah Peta"><i class="fa-solid fa-plus"></i></button>',
-        '        <button type="button" class="dev-btn dev-btn-secondary" id="btnDevQuickAddRoom" title="Tambah Ruangan di Tengah Peta"><i class="fa-solid fa-door-open"></i></button>',
-        '      </div>',
-        '    </div>',
-        '',
         '    <!-- NODES TAB -->',
-        '    <div class="dev-tab-content" id="tabNodes">',
+        '    <div class="dev-tab-content active" id="tabNodes">',
         '      <div class="dev-filter-row" id="devNodeFilterRow">',
         '        <button type="button" class="dev-filter-chip active" data-filter="all">Semua (<span id="devFilterNodeAllCount">' + nodes.length + '</span>)</button>',
         '        <button type="button" class="dev-filter-chip" data-filter="1">Lt 1 (<span id="devFilterNode1Count">0</span>)</button>',
@@ -1466,52 +1429,6 @@
       // ─── Node search (debounced) ───
       if (domCache.nodeSearch) domCache.nodeSearch.addEventListener("input", debounce(updateDevPanelContent, 150));
 
-      // ─── Grid parameter inputs ───
-      if (domCache.gridAngle) domCache.gridAngle.addEventListener("change", function () {
-        var v = parseFloat(this.value);
-        var curF = getCurrentDevFloor();
-        devGridParams.angle = (!isNaN(v)) ? v : 48;
-        if (!devGridParamsPerFloor[curF]) devGridParamsPerFloor[curF] = {};
-        devGridParamsPerFloor[curF].angle = devGridParams.angle;
-        renderDevGridOverlay();
-        saveDevDataToStorage();
-      });
-      if (domCache.gridBoxSize) domCache.gridBoxSize.addEventListener("change", function () {
-        var v = parseFloat(this.value);
-        var curF = getCurrentDevFloor();
-        devGridParams.boxSize = (!isNaN(v) && v > 0) ? v : 5;
-        if (!devGridParamsPerFloor[curF]) devGridParamsPerFloor[curF] = {};
-        devGridParamsPerFloor[curF].boxSize = devGridParams.boxSize;
-        renderDevGridOverlay();
-        saveDevDataToStorage();
-      });
-      if (domCache.gridOffsetX) domCache.gridOffsetX.addEventListener("change", function () {
-        var v = parseFloat(this.value);
-        var curF = getCurrentDevFloor();
-        devGridParams.offsetX = (!isNaN(v)) ? v : 5;
-        if (!devGridParamsPerFloor[curF]) devGridParamsPerFloor[curF] = {};
-        devGridParamsPerFloor[curF].offsetX = devGridParams.offsetX;
-        renderDevGridOverlay();
-        saveDevDataToStorage();
-      });
-      if (domCache.gridOffsetY) domCache.gridOffsetY.addEventListener("change", function () {
-        var v = parseFloat(this.value);
-        var curF = getCurrentDevFloor();
-        devGridParams.offsetY = (!isNaN(v)) ? v : -0.5;
-        if (!devGridParamsPerFloor[curF]) devGridParamsPerFloor[curF] = {};
-        devGridParamsPerFloor[curF].offsetY = devGridParams.offsetY;
-        renderDevGridOverlay();
-        saveDevDataToStorage();
-      });
-      if (domCache.gridOpacity) domCache.gridOpacity.addEventListener("input", function () {
-        var v = parseFloat(this.value);
-        devGridParams.opacity = (!isNaN(v)) ? v : 0.45;
-        if (domCache.gridOpacityVal) domCache.gridOpacityVal.textContent = Math.round(devGridParams.opacity * 100) + "%";
-        renderDevGridOverlay();
-      });
-      if (domCache.gridSnapEnable) domCache.gridSnapEnable.addEventListener("change", function () {
-        devGridParams.enabled = this.checked;
-      });
 
       // ─── Delete selected node button ───
       var btnDelNode = document.getElementById("btnDeleteSelectedNode");
