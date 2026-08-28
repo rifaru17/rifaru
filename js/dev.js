@@ -344,38 +344,7 @@
         renderDevMapElements();
 
         if (showToast) {
-          showDevToast("✔ Perubahan Berhasil Disimpan ke LocalStorage & Peta!", "#10b981");
-        }
-
-        // ─── Otomatis Sinkronkan ke Cloud Vercel Blob ───
-        try {
-          var adminToken = getAdminAuthToken();
-          if (adminToken && typeof fetch === "function") {
-            fetch("/api/map-data", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "Authorization": "Bearer " + adminToken
-              },
-              body: JSON.stringify({
-                categories: getCategories(),
-                rooms: activeRooms,
-                corridorNodes: activeNodes,
-                corridorEdges: activeEdges
-              })
-            })
-            .then(function (res) { return res.json(); })
-            .then(function (json) {
-              if (json && json.success) {
-                showDevToast("☁️ Berhasil Disinkronkan ke Cloud Vercel Blob!", "#3b82f6");
-              }
-            })
-            .catch(function (err) {
-              console.warn("Sinkronisasi cloud Vercel Blob tertunda:", err);
-            });
-          }
-        } catch (syncErr) {
-          console.warn("Cloud sync error:", syncErr);
+          showDevToast("✔ Perubahan tersimpan di LocalStorage browser!", "#10b981");
         }
       } catch (e) {
         console.warn("Dev Mode save failed:", e);
