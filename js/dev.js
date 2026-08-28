@@ -1795,19 +1795,9 @@
         });
       }
 
-      var roomListEl = domCache.roomList;
+      var roomListEl = domCache.roomList || document.getElementById("devRoomList");
       if (roomListEl) {
         roomListEl.addEventListener("click", function (e) {
-          var delBtn = e.target.closest("[data-del-room]");
-          if (delBtn) {
-            e.stopPropagation();
-            var delId = delBtn.getAttribute("data-del-room");
-            if (delId) {
-              deleteRoom(delId);
-              _resetRoomForm();
-            }
-            return;
-          }
           var item = e.target.closest("[data-room-id]");
           if (item) {
             var roomId = item.getAttribute("data-room-id");
@@ -2594,19 +2584,16 @@
           var floorBadge = '<span class="dev-badge ' + (rFloor === 2 ? "dev-badge-fl2" : "dev-badge-fl1") + '">Lt ' + rFloor + '</span>';
 
           roomHtml +=
-            '<div class="dev-item ' + (isEditing ? "selected" : "") + '" data-room-id="' + escapeHtml(r.id) + '" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+            '<div class="dev-item ' + (isEditing ? "selected" : "") + '" data-room-id="' + escapeHtml(r.id) + '" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;">' +
               '<div style="flex:1;min-width:0;">' +
                 '<div class="dev-item-title">' +
-                  '<span>' + escapeHtml(r.name) + '</span>' +
+                  '<span style="font-weight:700;">' + escapeHtml(r.name) + '</span> ' +
                   floorBadge +
                 '</div>' +
-                '<div class="dev-item-subtitle">' + escapeHtml(r.id) + ' | Node: ' + escapeHtml(r.node || "-") + '</div>' +
+                '<div class="dev-item-subtitle" style="margin-top:2px;">' + escapeHtml(r.id) + (r.node ? ' • Node: ' + escapeHtml(r.node) : '') + '</div>' +
               '</div>' +
               '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
                 '<span class="dev-badge" style="background:' + roomCatColor + ';color:#fff;border-radius:6px;padding:3px 7px;font-size:0.65rem;">' + escapeHtml(r.category || "fasilitas") + '</span>' +
-                '<button type="button" class="dev-btn dev-btn-danger" style="padding:4px 8px;font-size:0.7rem;width:auto;border-radius:6px;" data-del-room="' + escapeHtml(r.id) + '" title="Hapus Ruangan">' +
-                  '<i class="fa-solid fa-trash"></i>' +
-                '</button>' +
               '</div>' +
             '</div>';
         });
