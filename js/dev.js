@@ -1826,6 +1826,9 @@
       if (btnToggle) {
         btnToggle.classList.toggle("active", !isCollapsed);
       }
+      if (!isCollapsed) {
+        updateDevPanelContent();
+      }
     }
 
     function switchTab(tabId) {
@@ -2543,15 +2546,19 @@
       if (fr1Count) fr1Count.textContent = f1Rooms.length;
       if (fr2Count) fr2Count.textContent = f2Rooms.length;
 
-      var roomListContainer = domCache.roomList;
-      var roomSearchVal = (domCache.roomSearch ? domCache.roomSearch.value : "").toLowerCase().trim();
-      var activeEditingId = domCache.roomId ? domCache.roomId.value.trim() : "";
+      var roomListContainer = domCache.roomList || document.getElementById("devRoomList");
+      var roomSearchInput = domCache.roomSearch || document.getElementById("devRoomSearch");
+      var roomSearchVal = (roomSearchInput ? roomSearchInput.value : "").toLowerCase().trim();
+      var roomIdInput = domCache.roomId || document.getElementById("devRoomId");
+      var activeEditingId = roomIdInput ? roomIdInput.value.trim() : "";
 
       if (roomListContainer) {
         var roomHtml = "";
+        var activeFilter = (typeof filterRoomFloor !== "undefined" && filterRoomFloor) ? filterRoomFloor : "all";
+
         roomList.forEach(function (r) {
           var rFloor = r.floor || 1;
-          if (filterRoomFloor !== "all" && String(rFloor) !== String(filterRoomFloor)) return;
+          if (activeFilter !== "all" && String(rFloor) !== String(activeFilter)) return;
           if (roomSearchVal && !r.name.toLowerCase().includes(roomSearchVal) && !r.id.toLowerCase().includes(roomSearchVal)) return;
 
           var isEditing = (activeEditingId && r.id === activeEditingId);
