@@ -1773,39 +1773,25 @@
     }
 
     function _bindPanelDelegation() {
-      var nodeList = domCache.nodeList;
-      if (nodeList) {
-        nodeList.addEventListener("click", function (e) {
-          var item = e.target.closest("[data-node-id]");
-          if (item) {
-            var nodeId = item.getAttribute("data-node-id");
-            if (nodeId) _devSelectNode(nodeId);
+      var panelEl = domCache.panel || document.getElementById("devPanel");
+      if (panelEl) {
+        panelEl.addEventListener("click", function (e) {
+          var closeFormBtn = e.target.closest("#btnCloseRoomForm");
+          if (closeFormBtn) {
+            e.preventDefault();
+            _resetRoomForm();
+            return;
           }
-        });
-      }
 
-      var edgeList = domCache.edgeList;
-      if (edgeList) {
-        edgeList.addEventListener("click", function (e) {
-          var delBtn = e.target.closest("[data-edge-idx]");
-          if (delBtn) {
-            var idx = parseInt(delBtn.getAttribute("data-edge-idx"), 10);
-            if (!isNaN(idx)) deleteEdge(idx);
-          }
-        });
-      }
-
-      var roomListEl = domCache.roomList || document.getElementById("devRoomList");
-      if (roomListEl) {
-        roomListEl.addEventListener("click", function (e) {
-          var item = e.target.closest("[data-room-id]");
-          if (item) {
-            var roomId = item.getAttribute("data-room-id");
+          var roomItem = e.target.closest("[data-room-id]");
+          if (roomItem && !e.target.closest("button") && !e.target.closest("input") && !e.target.closest("select")) {
+            e.preventDefault();
+            var roomId = roomItem.getAttribute("data-room-id");
             if (roomId) _devEditRoom(roomId);
+            return;
           }
         });
       }
-
     }
 
     function updateStatusHint() {
@@ -2630,6 +2616,9 @@
       switchTab("tabRooms");
       var panel = domCache.panel || document.getElementById("devPanel");
       if (panel) panel.classList.remove("collapsed");
+
+      var btnToggle = domCache.expandBtn || document.getElementById("btnToggleDevPanel");
+      if (btnToggle) btnToggle.classList.add("active");
 
       var editForm = document.getElementById("devRoomEditForm");
       if (editForm) {
