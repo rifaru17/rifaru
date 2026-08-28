@@ -2576,9 +2576,11 @@
       if (fr1Count) fr1Count.textContent = f1Rooms.length;
       if (fr2Count) fr2Count.textContent = f2Rooms.length;
 
-      var roomListContainer = domCache.roomList;
-      var roomSearchVal = (domCache.roomSearch ? domCache.roomSearch.value : "").toLowerCase().trim();
-      var activeEditingId = domCache.roomId ? domCache.roomId.value.trim() : "";
+      var roomListContainer = domCache.roomList || document.getElementById("devRoomList");
+      var roomSearchEl = domCache.roomSearch || document.getElementById("devRoomSearch");
+      var roomSearchVal = (roomSearchEl ? roomSearchEl.value : "").toLowerCase().trim();
+      var roomIdEl = domCache.roomId || document.getElementById("devRoomId");
+      var activeEditingId = roomIdEl ? roomIdEl.value.trim() : "";
 
       if (roomListContainer) {
         var roomHtml = "";
