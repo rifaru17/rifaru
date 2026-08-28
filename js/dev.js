@@ -1738,24 +1738,33 @@
     }
 
     function _bindPanelDelegation() {
-      document.addEventListener("click", function (e) {
+      // Attach directly on the panel element because bindDevEvents
+      // calls stopPropagation() on click for panelEl, which prevents
+      // events from ever reaching document-level listeners.
+      var panelEl = domCache.panel || document.getElementById("devPanel");
+      if (!panelEl) return;
+
+      panelEl.addEventListener("click", function (e) {
+        // 1. Delete room button (trash icon)
         var delBtn = e.target.closest("[data-del-room]");
         if (delBtn) {
           e.preventDefault();
-          e.stopPropagation();
+          e.stopImmediatePropagation();
           var delId = delBtn.getAttribute("data-del-room");
           if (delId) deleteRoom(delId);
           return;
         }
 
+        // 2. Room card click → open edit form
         var roomItem = e.target.closest("[data-room-id]");
-        if (roomItem && !e.target.closest("button") && !e.target.closest("input") && !e.target.closest("select")) {
+        if (roomItem) {
           e.preventDefault();
           var roomId = roomItem.getAttribute("data-room-id");
           if (roomId) _devEditRoom(roomId);
           return;
         }
 
+        // 3. Edge delete button
         var delEdgeBtn = e.target.closest("[data-edge-idx]");
         if (delEdgeBtn) {
           e.preventDefault();
@@ -1764,8 +1773,9 @@
           return;
         }
 
+        // 4. Node item click
         var nodeItem = e.target.closest("[data-node-id]");
-        if (nodeItem && !e.target.closest("button")) {
+        if (nodeItem) {
           e.preventDefault();
           var nodeId = nodeItem.getAttribute("data-node-id");
           if (nodeId) _devSelectNode(nodeId);
