@@ -1121,9 +1121,8 @@
         '        <button type="button" class="dev-filter-chip" data-filter="1">Lt 1 (<span id="devFilterRoom1Count">0</span>)</button>',
         '        <button type="button" class="dev-filter-chip" data-filter="2">Lt 2 (<span id="devFilterRoom2Count">0</span>)</button>',
         '      </div>',
-        '      <div style="display:flex;gap:6px;margin-bottom:10px;">',
-        '        <input type="text" class="dev-input" id="devRoomSearch" placeholder="Cari nama ruangan, poli, instalasi..." style="flex:1;">',
-        '        <button type="button" class="dev-btn dev-btn-primary" id="btnDevOpenAddRoomForm" title="Tambah Ruangan Baru" style="padding:0 12px;font-size:0.8rem;white-space:nowrap;"><i class="fa-solid fa-plus"></i> <span>Tambah</span></button>',
+        '      <div class="dev-form-group" style="margin-bottom:10px;">',
+        '        <input type="text" class="dev-input" id="devRoomSearch" placeholder="Cari nama ruangan, poli, instalasi...">',
         '      </div>',
         '      <div id="devRoomEditForm" class="dev-inspector-card" style="display:none;margin-bottom:12px;">',
         '        <div class="dev-inspector-title" style="margin-bottom:8px;">',
@@ -2560,23 +2559,24 @@
           var floorBadge = '<span class="dev-badge ' + (rFloor === 2 ? "dev-badge-fl2" : "dev-badge-fl1") + '">Lt ' + rFloor + '</span>';
 
           roomHtml +=
-            '<div class="dev-item ' + (isEditing ? "selected" : "") + '" data-room-id="' + escapeHtml(r.id) + '" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+            '<div class="dev-item ' + (isEditing ? "selected" : "") + '" data-room-id="' + escapeHtml(r.id) + '" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;">' +
               '<div style="flex:1;min-width:0;">' +
                 '<div class="dev-item-title">' +
-                  '<span>' + escapeHtml(r.name) + '</span>' +
+                  '<i class="fa-solid fa-door-open" style="color:' + roomCatColor + ';font-size:0.85rem;margin-right:2px;"></i> ' +
+                  '<span style="font-weight:700;">' + escapeHtml(r.name) + '</span> ' +
                   floorBadge +
                 '</div>' +
-                '<div class="dev-item-subtitle">' + escapeHtml(r.id) + ' | Node: ' + escapeHtml(r.node || "-") + '</div>' +
+                '<div class="dev-item-subtitle" style="margin-top:2px;">ID: ' + escapeHtml(r.id) + (r.node ? ' • Node: ' + escapeHtml(r.node) : '') + '</div>' +
               '</div>' +
               '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
-                '<span class="dev-badge" style="background:' + roomCatColor + ';color:#fff;border-radius:6px;padding:3px 7px;font-size:0.65rem;">' + escapeHtml(r.category || "fasilitas") + '</span>' +
+                '<span class="dev-badge" style="background:' + roomCatColor + ';color:#fff;border-radius:6px;padding:3px 7px;font-size:0.65rem;">' + escapeHtml(r.catLabel || r.category || "fasilitas") + '</span>' +
                 '<button type="button" class="dev-btn dev-btn-danger" style="padding:4px 8px;font-size:0.7rem;width:auto;border-radius:6px;" data-del-room="' + escapeHtml(r.id) + '" title="Hapus Ruangan">' +
                   '<i class="fa-solid fa-trash"></i>' +
                 '</button>' +
               '</div>' +
             '</div>';
         });
-        roomListContainer.innerHTML = roomHtml || '<div style="padding:16px;font-size:0.8rem;color:#64748b;text-align:center;">Tidak ada ruangan pada filter ini</div>';
+        roomListContainer.innerHTML = roomHtml || '<div style="padding:20px;font-size:0.78rem;color:#64748b;text-align:center;line-height:1.5;"><i class="fa-solid fa-map-location-dot" style="font-size:1.5rem;color:#94a3b8;display:block;margin-bottom:8px;"></i>Belum ada ruangan pada filter ini.<br>Gunakan mode <strong>Tambah Ruang</strong> di toolbar atas untuk menambahkan ruangan di peta.</div>';
       }
     }
 
