@@ -167,11 +167,17 @@
       domCache.roomCategory = document.getElementById("devRoomCategory");
       domCache.roomFloor = document.getElementById("devRoomFloor");
       domCache.roomNode = document.getElementById("devRoomNode");
-      domCache.roomEditForm = document.getElementById("devRoomEditForm");
-      domCache.btnOpenAddRoom = document.getElementById("btnDevOpenAddRoomForm");
-      domCache.btnCloseRoomForm = document.getElementById("btnDevCloseRoomForm");
-      domCache.btnResetRoomForm = document.getElementById("btnResetRoomForm");
+      domCache.btnCloseRoomForm = document.getElementById("btnCloseRoomForm");
       domCache.exportTextarea = document.getElementById("devExportTextarea");
+      domCache.gridAngle = document.getElementById("devGridAngle");
+      domCache.gridBoxSize = document.getElementById("devGridBoxSize");
+      domCache.gridOffsetX = document.getElementById("devGridOffsetX");
+      domCache.gridOffsetY = document.getElementById("devGridOffsetY");
+      domCache.gridOpacity = document.getElementById("devGridOpacity");
+      domCache.gridOpacityVal = document.getElementById("devGridOpacityVal");
+      domCache.gridSnapEnable = document.getElementById("devGridSnapEnable");
+      domCache.btnQuickAddNode = document.getElementById("btnDevQuickAddNode");
+      domCache.btnQuickAddRoom = document.getElementById("btnDevQuickAddRoom");
       domCache.btnPanSelectedNode = document.getElementById("btnPanSelectedNode");
     }
 
@@ -829,13 +835,30 @@
       _deleteNodeInternal(nodeId);
     }
 
+    function _resetRoomForm() {
+      var rId = domCache.roomId || document.getElementById("devRoomId");
+      var rName = domCache.roomName || document.getElementById("devRoomName");
+      var rCat = domCache.roomCategory || document.getElementById("devRoomCategory");
+      var rNode = domCache.roomNode || document.getElementById("devRoomNode");
+      var rTitle = domCache.roomFormTitle || document.getElementById("devRoomFormTitle");
+      var editForm = document.getElementById("devRoomEditForm");
+
+      if (rId) { rId.value = ""; delete rId.dataset.manualEdited; }
+      if (rName) rName.value = "";
+      if (rCat) rCat.selectedIndex = 0;
+      if (rNode) rNode.value = "";
+      if (rTitle) rTitle.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit Ruangan';
+      if (editForm) editForm.style.display = "none";
+
+      selectedNodeId = null;
+      renderDevMapElements();
+      updateDevPanelContent();
+    }
+
     function deleteRoom(roomId) {
       if (!roomId) return;
       recordState();
       var roomList = getActiveRooms();
-      var nodes = getActiveNodes();
-      var edges = getActiveEdges();
-
       var rIdx = roomList.findIndex(function (r) { return r.id === roomId; });
       if (rIdx === -1) {
         rIdx = roomList.findIndex(function (r) {
@@ -856,22 +879,12 @@
       }
 
       if (assocNode) {
-        var nIdx = nodes.findIndex(function (n) { return n.id === assocNode; });
-        if (nIdx !== -1) nodes.splice(nIdx, 1);
-        for (var i = edges.length - 1; i >= 0; i--) {
-          if (edges[i][0] === assocNode || edges[i][1] === assocNode) {
-            edges.splice(i, 1);
-          }
-        }
+        _deleteNodeInternal(assocNode);
+      } else {
+        renderDevMapElements();
+        updateDevPanelContent();
+        saveDevDataToStorage();
       }
-
-      if (selectedNodeId === assocNode || selectedNodeId === roomId) selectedNodeId = null;
-
-      _resetRoomForm(true);
-      renderDevMapElements();
-      updateDevPanelContent();
-      saveDevDataToStorage(false);
-
       showDevToast("✔ Ruangan " + escapeHtml(roomName) + " Berhasil Dihapus", "#ef4444");
     }
 
@@ -964,7 +977,7 @@
         roomFloor: document.getElementById("devRoomFloor"),
         roomNode: document.getElementById("devRoomNode"),
         btnSaveRoom: document.getElementById("btnSaveRoomData"),
-        btnResetRoomForm: document.getElementById("btnResetRoomForm"),
+        btnCloseRoomForm: document.getElementById("btnCloseRoomForm"),
         nodeSearch: document.getElementById("devNodeSearch"),
         gridAngle: document.getElementById("devGridAngle"),
         gridBoxSize: document.getElementById("devGridBoxSize"),
@@ -1099,52 +1112,114 @@
         '  <div class="dev-panel-handle" id="devPanelHandle" aria-hidden="true"></div>',
         '  <div class="dev-panel-header">',
         '    <div class="dev-panel-title-area">',
-        '      <div class="dev-panel-title"><i class="fa-solid fa-hospital-user"></i> Direktori Ruangan</div>',
+        '      <div class="dev-panel-title"><i class="fa-solid fa-hospital"></i> PORTAL ADMIN TATA RUANG</div>',
         '      <div class="dev-panel-subtitle">',
-        '        <span>RSUD HBK</span> · <span class="dev-active-floor-chip ' + (curFloor === 2 ? "floor-2" : "") + '" id="devActiveFloorChip">Lantai ' + curFloor + '</span>',
+        '        <span>RSUD HBK · Spatial Studio</span>',
+        '        <span class="dev-active-floor-chip ' + (curFloor === 2 ? "floor-2" : "") + '" id="devActiveFloorChip">Lt. ' + curFloor + ' Aktif</span>',
         '      </div>',
         '    </div>',
         '    <button type="button" class="dev-panel-close-btn" id="btnCloseDevPanel" aria-label="Tutup Panel"><i class="fa-solid fa-xmark"></i></button>',
         '  </div>',
         '',
         '  <div class="dev-tabs">',
-        '    <button type="button" class="dev-tab-btn active" data-tab="tabRooms" title="Daftar Ruangan"><i class="fa-solid fa-list-ul"></i> <span>Daftar Ruangan</span> <span class="dev-tab-badge" id="devTabRoomCount">' + roomList.length + '</span></button>',
-        '    <button type="button" class="dev-tab-btn" data-tab="tabExport" title="Cloud & Simpan"><i class="fa-solid fa-cloud-arrow-up"></i> <span>Cloud & Simpan</span></button>',
+        '    <button type="button" class="dev-tab-btn active" data-tab="tabGrid" title="Pengaturan Grid"><i class="fa-solid fa-ruler-combined"></i> <span>Grid</span></button>',
+        '    <button type="button" class="dev-tab-btn" data-tab="tabNodes" title="Daftar Nodes"><i class="fa-solid fa-location-dot"></i> <span>Nodes</span> <span class="dev-tab-badge" id="devTabNodeCount">' + nodes.length + '</span></button>',
+        '    <button type="button" class="dev-tab-btn" data-tab="tabEdges" title="Daftar Edges/Jalur"><i class="fa-solid fa-diagram-project"></i> <span>Edges</span> <span class="dev-tab-badge" id="devTabEdgeCount">' + edges.length + '</span></button>',
+        '    <button type="button" class="dev-tab-btn" data-tab="tabRooms" title="Daftar Ruangan"><i class="fa-solid fa-door-open"></i> <span>Ruang</span> <span class="dev-tab-badge" id="devTabRoomCount">' + roomList.length + '</span></button>',
+        '    <button type="button" class="dev-tab-btn" data-tab="tabExport" title="Cloud & Backup"><i class="fa-solid fa-cloud-arrow-up"></i> <span>Cloud</span></button>',
         '  </div>',
         '',
         '  <div class="dev-panel-body">',
-        '    <!-- ROOMS DIRECTORY TAB -->',
-        '    <div class="dev-tab-content active" id="tabRooms">',
+        '    <!-- GRID TAB -->',
+        '    <div class="dev-tab-content active" id="tabGrid">',
+        '      <div class="dev-alert dev-alert-info">',
+        '        <strong><i class="fa-solid fa-lock"></i> Parameter Grid Terkunci (AGENTS.md):</strong><br>',
+        '        Lt. 1: 48&deg; · Lt. 2: 47&deg; · Ukuran: 5px · Offset: (5px, -0.5px)',
+        '      </div>',
+        '      <div class="dev-form-group"><label class="dev-form-label"><span>Sudut Miring Grid (&deg;)</span></label><input type="number" class="dev-input" id="devGridAngle" value="' + devGridParams.angle + '" step="1"></div>',
+        '      <div class="dev-form-group"><label class="dev-form-label"><span>Ukuran Kotak (px)</span></label><input type="number" class="dev-input" id="devGridBoxSize" value="' + devGridParams.boxSize + '" step="1" min="1"></div>',
+        '      <div class="dev-form-group"><label class="dev-form-label"><span>Geser X (px)</span></label><input type="number" class="dev-input" id="devGridOffsetX" value="' + devGridParams.offsetX + '" step="0.5"></div>',
+        '      <div class="dev-form-group"><label class="dev-form-label"><span>Geser Y (px)</span></label><input type="number" class="dev-input" id="devGridOffsetY" value="' + devGridParams.offsetY + '" step="0.5"></div>',
+        '      <div class="dev-form-group">',
+        '        <label class="dev-form-label"><span>Opasitas Grid Overlay</span><span class="dev-form-label-val" id="devGridOpacityVal">' + Math.round(devGridParams.opacity * 100) + '%</span></label>',
+        '        <input type="range" class="dev-range-slider" id="devGridOpacity" min="0.1" max="1" step="0.05" value="' + devGridParams.opacity + '">',
+        '      </div>',
+        '      <div class="dev-switch-row">',
+        '        <label class="dev-switch-label" for="devGridSnapEnable"><i class="fa-solid fa-magnet" style="color:#2563eb"></i> Auto Snap to Angled Grid</label>',
+        '        <label class="dev-switch">',
+        '          <input type="checkbox" id="devGridSnapEnable" ' + (devGridParams.enabled ? "checked" : "") + '>',
+        '          <span class="dev-switch-slider"></span>',
+        '        </label>',
+        '      </div>',
+        '      <div class="dev-action-row" style="margin-top:14px;">',
+        '        <button type="button" class="dev-btn dev-btn-secondary" id="btnDevQuickAddNode" title="Tambah Node di Tengah Peta"><i class="fa-solid fa-plus"></i></button>',
+        '        <button type="button" class="dev-btn dev-btn-secondary" id="btnDevQuickAddRoom" title="Tambah Ruangan di Tengah Peta"><i class="fa-solid fa-door-open"></i></button>',
+        '      </div>',
+        '    </div>',
+        '',
+        '    <!-- NODES TAB -->',
+        '    <div class="dev-tab-content" id="tabNodes">',
+        '      <div class="dev-filter-row" id="devNodeFilterRow">',
+        '        <button type="button" class="dev-filter-chip active" data-filter="all">Semua (<span id="devFilterNodeAllCount">' + nodes.length + '</span>)</button>',
+        '        <button type="button" class="dev-filter-chip" data-filter="1">Lt 1 (<span id="devFilterNode1Count">0</span>)</button>',
+        '        <button type="button" class="dev-filter-chip" data-filter="2">Lt 2 (<span id="devFilterNode2Count">0</span>)</button>',
+        '      </div>',
+        '      <div class="dev-form-group"><input type="text" class="dev-input" id="devNodeSearch" placeholder="Cari ID Node..."></div>',
+        '      <div id="devSelectedNodeDetail" class="dev-inspector-card" style="display:none;">',
+        '        <div class="dev-inspector-title">',
+        '          <span id="devSelNodeTitle">Node Selected</span>',
+        '          <span class="dev-badge dev-badge-fl1" id="devSelNodeFloorBadge">Lt 1</span>',
+        '        </div>',
+        '        <div class="dev-inspector-coords" id="devSelNodeCoords">Coords: -</div>',
+        '        <div class="dev-action-row" style="margin-bottom:0;">',
+        '          <button type="button" class="dev-btn dev-btn-secondary" id="btnPanSelectedNode" title="Pan / Sorot ke Node"><i class="fa-solid fa-crosshairs"></i></button>',
+        '          <button type="button" class="dev-btn dev-btn-danger" id="btnDeleteSelectedNode" title="Hapus Node (Del)"><i class="fa-solid fa-trash"></i></button>',
+        '        </div>',
+        '      </div>',
+        '      <div class="dev-item-list" id="devNodeList"></div>',
+        '    </div>',
+        '',
+        '    <!-- EDGES TAB -->',
+        '    <div class="dev-tab-content" id="tabEdges">',
+        '      <div class="dev-filter-row" id="devEdgeFilterRow">',
+        '        <button type="button" class="dev-filter-chip active" data-filter="all">Semua</button>',
+        '        <button type="button" class="dev-filter-chip" data-filter="1">Lt 1</button>',
+        '        <button type="button" class="dev-filter-chip" data-filter="2">Lt 2</button>',
+        '        <button type="button" class="dev-filter-chip" data-filter="inter">Inter-Lantai</button>',
+        '      </div>',
+        '      <div class="dev-alert dev-alert-info"><i class="fa-solid fa-info-circle"></i> Gunakan mode <strong>Hubung (E)</strong> di toolbar untuk menghubungkan node A dan B di peta.</div>',
+        '      <div class="dev-item-list" id="devEdgeList"></div>',
+        '    </div>',
+        '',
+        '    <!-- ROOMS TAB -->',
+        '    <div class="dev-tab-content" id="tabRooms">',
         '      <div class="dev-filter-row" id="devRoomFilterRow">',
         '        <button type="button" class="dev-filter-chip active" data-filter="all">Semua (<span id="devFilterRoomAllCount">' + roomList.length + '</span>)</button>',
         '        <button type="button" class="dev-filter-chip" data-filter="1">Lt 1 (<span id="devFilterRoom1Count">0</span>)</button>',
         '        <button type="button" class="dev-filter-chip" data-filter="2">Lt 2 (<span id="devFilterRoom2Count">0</span>)</button>',
         '      </div>',
-        '      <div class="dev-form-group" style="margin-bottom:10px;">',
-        '        <input type="text" class="dev-input" id="devRoomSearch" placeholder="Cari nama ruangan, poli, instalasi...">',
-        '      </div>',
-        '      <div id="devRoomEditForm" class="dev-inspector-card" style="display:none;margin-bottom:12px;">',
-        '        <div class="dev-inspector-title" style="margin-bottom:8px;">',
-        '          <span id="devRoomFormTitle"><i class="fa-solid fa-pen-to-square"></i> Tambah / Edit Ruangan</span>',
-        '          <button type="button" class="dev-panel-close-btn" id="btnDevCloseRoomForm" style="width:24px;height:24px;font-size:0.75rem;" title="Tutup Form"><i class="fa-solid fa-xmark"></i></button>',
+        '      <div class="dev-form-group"><input type="text" class="dev-input" id="devRoomSearch" placeholder="Cari nama ruangan..."></div>',
+        '      <div id="devRoomEditForm" class="dev-inspector-card" style="display:none;margin-bottom:14px;">',
+        '        <div class="dev-inspector-title" style="margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;">',
+        '          <span id="devRoomFormTitle" style="font-size:0.82rem;font-weight:700;"><i class="fa-solid fa-pen-to-square" style="color:#2563eb"></i> Edit Ruangan</span>',
+        '          <button type="button" class="dev-panel-close-btn" id="btnCloseRoomForm" aria-label="Tutup Form" style="width:26px;height:26px;font-size:0.75rem;border-radius:6px;"><i class="fa-solid fa-xmark"></i></button>',
         '        </div>',
-        '        <div class="dev-form-group"><label class="dev-form-label"><span>Nama Ruangan</span></label><input type="text" class="dev-input" id="devRoomName" placeholder="contoh: Poli Penyakit Dalam"></div>',
-        '        <div class="dev-form-group"><label class="dev-form-label"><span>ID Sistem</span></label><input type="text" class="dev-input" id="devRoomId" placeholder="contoh: poli_dalam"></div>',
-        '        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">',
-        '          <div class="dev-form-group"><label class="dev-form-label"><span>Kategori</span></label><select class="dev-select" id="devRoomCategory">' + categoryOptions + '</select></div>',
-        '          <div class="dev-form-group"><label class="dev-form-label"><span>Lantai</span></label><select class="dev-select" id="devRoomFloor"><option value="1">Lantai 1</option><option value="2">Lantai 2</option></select></div>',
+        '        <div class="dev-form-group" style="margin-bottom:8px;"><label class="dev-form-label" style="font-size:0.7rem;">Nama</label><input type="text" class="dev-input" id="devRoomName" placeholder="Nama ruangan" style="font-size:0.78rem;padding:7px 10px;"></div>',
+        '        <div class="dev-form-group" style="margin-bottom:8px;"><label class="dev-form-label" style="font-size:0.7rem;">ID</label><input type="text" class="dev-input" id="devRoomId" placeholder="poli_mata" style="font-size:0.78rem;padding:7px 10px;"></div>',
+        '        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">',
+        '          <div class="dev-form-group" style="margin-bottom:0;"><label class="dev-form-label" style="font-size:0.7rem;">Kategori</label><select class="dev-select" id="devRoomCategory" style="font-size:0.78rem;padding:7px 8px;">' + categoryOptions + '</select></div>',
+        '          <div class="dev-form-group" style="margin-bottom:0;"><label class="dev-form-label" style="font-size:0.7rem;">Lantai</label><select class="dev-select" id="devRoomFloor" style="font-size:0.78rem;padding:7px 8px;"><option value="1">Lt 1</option><option value="2">Lt 2</option></select></div>',
         '        </div>',
-        '        <div class="dev-form-group"><label class="dev-form-label"><span>Pintu Masuk (Node Terdekat)</span></label><select class="dev-select" id="devRoomNode"></select></div>',
-        '        <div class="dev-action-row" style="margin-bottom:0;gap:6px;">',
-        '          <button type="button" class="dev-btn dev-btn-primary" id="btnSaveRoomData" title="Simpan Ruangan"><i class="fa-solid fa-floppy-disk"></i> <span>Simpan</span></button>',
-        '          <button type="button" class="dev-btn dev-btn-danger" id="btnDeleteRoomData" title="Hapus Ruangan"><i class="fa-solid fa-trash"></i> <span>Hapus</span></button>',
-        '          <button type="button" class="dev-btn dev-btn-secondary" id="btnResetRoomForm" title="Batal & Tutup"><i class="fa-solid fa-xmark"></i> <span>Tutup</span></button>',
+        '        <div class="dev-form-group" style="margin-bottom:10px;"><label class="dev-form-label" style="font-size:0.7rem;">Node</label><select class="dev-select" id="devRoomNode" style="font-size:0.78rem;padding:7px 8px;"></select></div>',
+        '        <div style="display:flex;gap:8px;">',
+        '          <button type="button" class="dev-btn dev-btn-primary" id="btnSaveRoomData" style="flex:1;font-size:0.75rem;padding:7px 0;border-radius:8px;"><i class="fa-solid fa-floppy-disk"></i> Simpan</button>',
+        '          <button type="button" class="dev-btn dev-btn-danger" id="btnDeleteRoomData" style="flex:1;font-size:0.75rem;padding:7px 0;border-radius:8px;"><i class="fa-solid fa-trash"></i> Hapus</button>',
         '        </div>',
         '      </div>',
         '      <div class="dev-item-list" id="devRoomList"></div>',
         '    </div>',
         '',
-        '    <!-- CLOUD & BACKUP TAB -->',
+        '    <!-- CLOUD & DATA TAB -->',
         '    <div class="dev-tab-content" id="tabExport">',
         '      <!-- Card 1: Cloud Sync -->',
         '      <div class="dev-card-section">',
@@ -1167,9 +1242,17 @@
         '',
         '      <!-- Card 3: Dev Utilities -->',
         '      <div class="dev-card-section">',
-        '        <div class="dev-card-section-title"><i class="fa-solid fa-code"></i> Salin Format Kode</div>',
+        '        <div class="dev-card-section-title"><i class="fa-solid fa-code"></i> Utilitas Developer</div>',
         '        <button type="button" class="dev-btn dev-btn-secondary dev-btn-block" id="btnCopyExportData"><i class="fa-solid fa-copy"></i> <span>Salin data.js</span></button>',
         '      </div>',
+        '',
+        '      <!-- Collapsible Code Viewer -->',
+        '      <details class="dev-code-accordion">',
+        '        <summary class="dev-code-summary"><i class="fa-solid fa-terminal"></i> Lihat Format Kode Mentah</summary>',
+        '        <div class="dev-form-group" style="margin-top:8px;">',
+        '          <textarea class="dev-textarea" id="devExportTextarea" rows="8" readonly style="font-family:\'JetBrains Mono\', monospace;font-size:0.72rem;"></textarea>',
+        '        </div>',
+        '      </details>',
         '    </div>',
         '  </div>',
         '</aside>'
@@ -1295,29 +1378,12 @@
         });
       }
 
-      // ─── Open & Close Add/Edit Room Form ───
-      if (domCache.btnOpenAddRoom) {
-        domCache.btnOpenAddRoom.addEventListener("click", function (e) {
+      // ─── Close Room Form (X button) ───
+      var closeFormBtn = domCache.btnCloseRoomForm || document.getElementById("btnCloseRoomForm");
+      if (closeFormBtn) {
+        closeFormBtn.addEventListener("click", function (e) {
           e.preventDefault();
-          _resetRoomForm(false);
-          if (domCache.roomFormTitle) domCache.roomFormTitle.innerHTML = '<i class="fa-solid fa-plus-circle" style="color:#2563eb"></i> Tambah Ruangan Baru';
-          if (domCache.roomEditForm) domCache.roomEditForm.style.display = "block";
-          if (domCache.roomName) domCache.roomName.focus();
-        });
-      }
-
-      if (domCache.btnCloseRoomForm) {
-        domCache.btnCloseRoomForm.addEventListener("click", function (e) {
-          e.preventDefault();
-          _resetRoomForm(true);
-        });
-      }
-
-      // ─── Reset / Close Room Form ───
-      if (domCache.btnResetRoomForm) {
-        domCache.btnResetRoomForm.addEventListener("click", function (e) {
-          e.preventDefault();
-          _resetRoomForm(true);
+          _resetRoomForm();
         });
       }
 
@@ -1409,6 +1475,52 @@
       // ─── Node search (debounced) ───
       if (domCache.nodeSearch) domCache.nodeSearch.addEventListener("input", debounce(updateDevPanelContent, 150));
 
+      // ─── Grid parameter inputs ───
+      if (domCache.gridAngle) domCache.gridAngle.addEventListener("change", function () {
+        var v = parseFloat(this.value);
+        var curF = getCurrentDevFloor();
+        devGridParams.angle = (!isNaN(v)) ? v : 48;
+        if (!devGridParamsPerFloor[curF]) devGridParamsPerFloor[curF] = {};
+        devGridParamsPerFloor[curF].angle = devGridParams.angle;
+        renderDevGridOverlay();
+        saveDevDataToStorage();
+      });
+      if (domCache.gridBoxSize) domCache.gridBoxSize.addEventListener("change", function () {
+        var v = parseFloat(this.value);
+        var curF = getCurrentDevFloor();
+        devGridParams.boxSize = (!isNaN(v) && v > 0) ? v : 5;
+        if (!devGridParamsPerFloor[curF]) devGridParamsPerFloor[curF] = {};
+        devGridParamsPerFloor[curF].boxSize = devGridParams.boxSize;
+        renderDevGridOverlay();
+        saveDevDataToStorage();
+      });
+      if (domCache.gridOffsetX) domCache.gridOffsetX.addEventListener("change", function () {
+        var v = parseFloat(this.value);
+        var curF = getCurrentDevFloor();
+        devGridParams.offsetX = (!isNaN(v)) ? v : 5;
+        if (!devGridParamsPerFloor[curF]) devGridParamsPerFloor[curF] = {};
+        devGridParamsPerFloor[curF].offsetX = devGridParams.offsetX;
+        renderDevGridOverlay();
+        saveDevDataToStorage();
+      });
+      if (domCache.gridOffsetY) domCache.gridOffsetY.addEventListener("change", function () {
+        var v = parseFloat(this.value);
+        var curF = getCurrentDevFloor();
+        devGridParams.offsetY = (!isNaN(v)) ? v : -0.5;
+        if (!devGridParamsPerFloor[curF]) devGridParamsPerFloor[curF] = {};
+        devGridParamsPerFloor[curF].offsetY = devGridParams.offsetY;
+        renderDevGridOverlay();
+        saveDevDataToStorage();
+      });
+      if (domCache.gridOpacity) domCache.gridOpacity.addEventListener("input", function () {
+        var v = parseFloat(this.value);
+        devGridParams.opacity = (!isNaN(v)) ? v : 0.45;
+        if (domCache.gridOpacityVal) domCache.gridOpacityVal.textContent = Math.round(devGridParams.opacity * 100) + "%";
+        renderDevGridOverlay();
+      });
+      if (domCache.gridSnapEnable) domCache.gridSnapEnable.addEventListener("change", function () {
+        devGridParams.enabled = this.checked;
+      });
 
       // ─── Delete selected node button ───
       var btnDelNode = document.getElementById("btnDeleteSelectedNode");
@@ -1497,7 +1609,7 @@
             });
           }
           renderDevMapElements();
-          _resetRoomForm(true);
+          updateDevPanelContent();
           showDevToast("✔ Ruangan " + escapeHtml(rName) + " berhasil disimpan!", "#10b981");
         });
       }
@@ -1738,52 +1850,49 @@
     }
 
     function _bindPanelDelegation() {
-      // Attach directly on the panel element because bindDevEvents
-      // calls stopPropagation() on click for panelEl, which prevents
-      // events from ever reaching document-level listeners.
-      var panelEl = domCache.panel || document.getElementById("devPanel");
-      if (!panelEl) return;
+      var nodeList = domCache.nodeList;
+      if (nodeList) {
+        nodeList.addEventListener("click", function (e) {
+          var item = e.target.closest("[data-node-id]");
+          if (item) {
+            var nodeId = item.getAttribute("data-node-id");
+            if (nodeId) _devSelectNode(nodeId);
+          }
+        });
+      }
 
-      panelEl.addEventListener("click", function (e) {
-        // 1. Delete room button (trash icon)
-        var delBtn = e.target.closest("[data-del-room]");
-        if (delBtn) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          var delId = delBtn.getAttribute("data-del-room");
-          if (delId) deleteRoom(delId);
-          return;
-        }
+      var edgeList = domCache.edgeList;
+      if (edgeList) {
+        edgeList.addEventListener("click", function (e) {
+          var delBtn = e.target.closest("[data-edge-idx]");
+          if (delBtn) {
+            var idx = parseInt(delBtn.getAttribute("data-edge-idx"), 10);
+            if (!isNaN(idx)) deleteEdge(idx);
+          }
+        });
+      }
 
-        // 2. Room card click → open edit form
-        var roomItem = e.target.closest("[data-room-id]");
-        if (roomItem) {
-          e.preventDefault();
-          var roomId = roomItem.getAttribute("data-room-id");
-          if (roomId) _devEditRoom(roomId);
-          return;
-        }
+      var roomListEl = domCache.roomList;
+      if (roomListEl) {
+        roomListEl.addEventListener("click", function (e) {
+          var delBtn = e.target.closest("[data-del-room]");
+          if (delBtn) {
+            e.stopPropagation();
+            var delId = delBtn.getAttribute("data-del-room");
+            if (delId) {
+              deleteRoom(delId);
+              _resetRoomForm();
+            }
+            return;
+          }
+          var item = e.target.closest("[data-room-id]");
+          if (item) {
+            var roomId = item.getAttribute("data-room-id");
+            if (roomId) _devEditRoom(roomId);
+          }
+        });
+      }
 
-        // 3. Edge delete button
-        var delEdgeBtn = e.target.closest("[data-edge-idx]");
-        if (delEdgeBtn) {
-          e.preventDefault();
-          var edgeIdx = parseInt(delEdgeBtn.getAttribute("data-edge-idx"), 10);
-          if (!isNaN(edgeIdx)) deleteEdge(edgeIdx);
-          return;
-        }
-
-        // 4. Node item click
-        var nodeItem = e.target.closest("[data-node-id]");
-        if (nodeItem) {
-          e.preventDefault();
-          var nodeId = nodeItem.getAttribute("data-node-id");
-          if (nodeId) _devSelectNode(nodeId);
-          return;
-        }
-      });
-
-      updateDevPanelContent();
     }
 
     function updateStatusHint() {
@@ -1826,9 +1935,6 @@
       var btnToggle = document.getElementById("btnToggleDevPanel");
       if (btnToggle) {
         btnToggle.classList.toggle("active", !isCollapsed);
-      }
-      if (!isCollapsed) {
-        updateDevPanelContent();
       }
     }
 
@@ -2547,19 +2653,15 @@
       if (fr1Count) fr1Count.textContent = f1Rooms.length;
       if (fr2Count) fr2Count.textContent = f2Rooms.length;
 
-      var roomListContainer = domCache.roomList || document.getElementById("devRoomList");
-      var roomSearchInput = domCache.roomSearch || document.getElementById("devRoomSearch");
-      var roomSearchVal = (roomSearchInput ? roomSearchInput.value : "").toLowerCase().trim();
-      var roomIdInput = domCache.roomId || document.getElementById("devRoomId");
-      var activeEditingId = roomIdInput ? roomIdInput.value.trim() : "";
+      var roomListContainer = domCache.roomList;
+      var roomSearchVal = (domCache.roomSearch ? domCache.roomSearch.value : "").toLowerCase().trim();
+      var activeEditingId = domCache.roomId ? domCache.roomId.value.trim() : "";
 
       if (roomListContainer) {
         var roomHtml = "";
-        var activeFilter = (typeof filterRoomFloor !== "undefined" && filterRoomFloor) ? filterRoomFloor : "all";
-
         roomList.forEach(function (r) {
           var rFloor = r.floor || 1;
-          if (activeFilter !== "all" && String(rFloor) !== String(activeFilter)) return;
+          if (filterRoomFloor !== "all" && String(rFloor) !== String(filterRoomFloor)) return;
           if (roomSearchVal && !r.name.toLowerCase().includes(roomSearchVal) && !r.id.toLowerCase().includes(roomSearchVal)) return;
 
           var isEditing = (activeEditingId && r.id === activeEditingId);
@@ -2567,24 +2669,23 @@
           var floorBadge = '<span class="dev-badge ' + (rFloor === 2 ? "dev-badge-fl2" : "dev-badge-fl1") + '">Lt ' + rFloor + '</span>';
 
           roomHtml +=
-            '<div class="dev-item ' + (isEditing ? "selected" : "") + '" data-room-id="' + escapeHtml(r.id) + '" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;">' +
+            '<div class="dev-item ' + (isEditing ? "selected" : "") + '" data-room-id="' + escapeHtml(r.id) + '" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
               '<div style="flex:1;min-width:0;">' +
                 '<div class="dev-item-title">' +
-                  '<i class="fa-solid fa-door-open" style="color:' + roomCatColor + ';font-size:0.85rem;margin-right:2px;"></i> ' +
-                  '<span style="font-weight:700;">' + escapeHtml(r.name) + '</span> ' +
+                  '<span>' + escapeHtml(r.name) + '</span>' +
                   floorBadge +
                 '</div>' +
-                '<div class="dev-item-subtitle" style="margin-top:2px;">ID: ' + escapeHtml(r.id) + (r.node ? ' • Node: ' + escapeHtml(r.node) : '') + '</div>' +
+                '<div class="dev-item-subtitle">' + escapeHtml(r.id) + ' | Node: ' + escapeHtml(r.node || "-") + '</div>' +
               '</div>' +
               '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
-                '<span class="dev-badge" style="background:' + roomCatColor + ';color:#fff;border-radius:6px;padding:3px 7px;font-size:0.65rem;">' + escapeHtml(r.catLabel || r.category || "fasilitas") + '</span>' +
+                '<span class="dev-badge" style="background:' + roomCatColor + ';color:#fff;border-radius:6px;padding:3px 7px;font-size:0.65rem;">' + escapeHtml(r.category || "fasilitas") + '</span>' +
                 '<button type="button" class="dev-btn dev-btn-danger" style="padding:4px 8px;font-size:0.7rem;width:auto;border-radius:6px;" data-del-room="' + escapeHtml(r.id) + '" title="Hapus Ruangan">' +
                   '<i class="fa-solid fa-trash"></i>' +
                 '</button>' +
               '</div>' +
             '</div>';
         });
-        roomListContainer.innerHTML = roomHtml || '<div style="padding:20px;font-size:0.78rem;color:#64748b;text-align:center;line-height:1.5;"><i class="fa-solid fa-map-location-dot" style="font-size:1.5rem;color:#94a3b8;display:block;margin-bottom:8px;"></i>Belum ada ruangan pada filter ini.<br>Gunakan mode <strong>Tambah Ruang</strong> di toolbar atas untuk menambahkan ruangan di peta.</div>';
+        roomListContainer.innerHTML = roomHtml || '<div style="padding:16px;font-size:0.8rem;color:#64748b;text-align:center;">Tidak ada ruangan pada filter ini</div>';
       }
     }
 
@@ -2611,15 +2712,14 @@
     }
 
     function _devEditRoom(roomId) {
-      var roomList = getActiveRooms();
-      var room = roomList.find(function (r) { return r.id === roomId; });
+      var room = getActiveRooms().find(function (r) { return r.id === roomId; });
       if (!room) return;
 
       switchTab("tabRooms");
       var panel = domCache.panel || document.getElementById("devPanel");
       if (panel) panel.classList.remove("collapsed");
 
-      var editForm = domCache.roomEditForm || document.getElementById("devRoomEditForm");
+      var editForm = document.getElementById("devRoomEditForm");
       if (editForm) {
         editForm.style.display = "block";
         try { editForm.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
@@ -2660,31 +2760,6 @@
       renderDevMapElements();
       updateDevPanelContent();
       if (room.coords) safePanTo(room.coords);
-    }
-
-    function _resetRoomForm(hide) {
-      var rId = domCache.roomId || document.getElementById("devRoomId");
-      var rName = domCache.roomName || document.getElementById("devRoomName");
-      var rCat = domCache.roomCategory || document.getElementById("devRoomCategory");
-      var rFloor = domCache.roomFloor || document.getElementById("devRoomFloor");
-      var rNode = domCache.roomNode || document.getElementById("devRoomNode");
-      var rTitle = domCache.roomFormTitle || document.getElementById("devRoomFormTitle");
-      var editForm = domCache.roomEditForm || document.getElementById("devRoomEditForm");
-
-      if (rId) { rId.value = ""; delete rId.dataset.manualEdited; }
-      if (rName) rName.value = "";
-      if (rCat) rCat.selectedIndex = 0;
-      if (rFloor) rFloor.value = String(getCurrentDevFloor());
-      if (rNode) rNode.value = "";
-      if (rTitle) rTitle.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit Ruangan';
-
-      if (editForm && hide !== false) {
-        editForm.style.display = "none";
-      }
-
-      selectedNodeId = null;
-      renderDevMapElements();
-      updateDevPanelContent();
     }
 
 
