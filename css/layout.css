@@ -1,0 +1,48 @@
+/* =============================================================
+   MOBILE LAYOUT (< 640px)
+   ============================================================= */
+@media (max-width: 639px) {
+    /* Hide top bar on mobile since we have the floating card */
+    .mobile-topbar { display: none !important; }
+    .bottom-nav { display: none !important; }
+
+    /* Map container shifted down by 65px on mobile so it sits cleanly below the floating card */
+    #map {
+        position: absolute !important;
+        top: 65px !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        height: calc(100% - 65px) !important;
+    }
+
+    /* Map controls split: floor switcher on the LEFT, reset button on the RIGHT (aligned horizontally) */
+    .map-ctrl-stack {
+        top: auto !important;
+        bottom: calc(var(--bottomnav-h) + var(--sp-4)) !important;
+        left: var(--sp-4) !important;
+        right: var(--sp-4) !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        align-items: flex-end !important;
+        pointer-events: none;
+    }
+    .map-ctrl-stack > * {
+        pointer-events: auto;
+    }
+
+    /* Leaflet zoom controls */
+    .leaflet-top.leaflet-left {
+        left: auto !important; right: var(--sp-3) !important;
+        top: var(--sp-3) !important;
+    }
+    .leaflet-control-zoom { display: none; } /* hide zoom on mobile — pinch-to-zoom instead */
+
+    /* Search bar overlay (toggled) */
+    .top-search { top: calc(var(--topbar-h) + var(--sp-2)); }
+    .top-search-box input { font-size: 1rem; } /* prevent iOS auto-zoom */
+
+    /* Drawer offset for bottom nav */
+    .drawer { bottom: var(--bottomnav-h); border-radius: var(--r-xl) var(--r-xl) 0 0; }
+    .drawer.open ~ .bottom-nav { pointer-events: none; } /* drawer overtakes bottom nav */
+}

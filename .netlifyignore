@@ -1,0 +1,12 @@
+# Netlify Deployment Ignore Rules
+# Exclude Developer Tools & Editor Scripts from Production Hosting
+js/dev.js
+css/components/dev-editor.css
+
+# Exclude AI Agent System & Configs
+.agents/
+AGENTS.md
+.gemini/
+.vscode/
+.idea/
+*.log

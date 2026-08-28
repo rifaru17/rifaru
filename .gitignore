@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Vercel & Build Output
+.vercel
+
+# Developer Tools & Editor Scripts (Local Development Only)
+js/dev.js
+css/components/dev-editor.css
+
+# AI Agent System & IDE Configurations
+.agents/
+AGENTS.md
+.gemini/
+.vscode/
+.idea/
+*.log

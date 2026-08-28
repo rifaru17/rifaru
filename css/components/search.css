@@ -1,0 +1,118 @@
+/* =============================================================
+   FLOATING SEARCH BAR — Glassmorphism v3.0
+   ============================================================= */
+.top-search {
+    position: absolute;
+    z-index: 900;
+    top: calc(var(--topbar-h) + var(--sp-2));
+    left: var(--sp-3); right: var(--sp-3);
+    display: none;
+    max-width: 440px;
+}
+.top-search.mobile-visible { display: block; }
+
+.top-search-box {
+    display: flex; align-items: center; position: relative;
+    background: var(--grad-glass-light);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: var(--glass-border);
+    border-radius: var(--r-full);
+    box-shadow: var(--shadow-lg), var(--glass-inset);
+    overflow: hidden;
+    transition: all 0.25s var(--ease);
+}
+.top-search-box:focus-within {
+    border-color: rgba(59, 130, 246, 0.5);
+    box-shadow:
+        0 0 0 3px rgba(59, 130, 246, 0.15),
+        var(--shadow-lg),
+        var(--glass-inset);
+    background: var(--glass-strong);
+}
+.top-search-box .s-icon {
+    position: absolute; left: 16px;
+    color: var(--c-text-m); font-size: 14px; pointer-events: none;
+    transition: color 0.2s;
+}
+.top-search-box:focus-within .s-icon { color: var(--c-accent); }
+.top-search-box input {
+    flex: 1; border: none; background: transparent; outline: none;
+    padding: 13px 40px 13px 44px;
+    font-size: .9rem; color: var(--c-text); font-weight: 500;
+}
+.top-search-box input::placeholder { color: var(--c-text-s); font-weight: 400; }
+.top-search-box .s-clear {
+    position: absolute; right: 10px;
+    width: 30px; height: 30px; border-radius: 50%;
+    display: none; align-items: center; justify-content: center;
+    color: var(--c-text-m); font-size: 13px;
+    transition: background 0.15s;
+}
+.top-search-box .s-clear:hover {
+    background: rgba(15, 23, 42, 0.08);
+    color: var(--c-text);
+}
+
+/* Autocomplete Dropdown */
+.autocomplete-list {
+    margin-top: var(--sp-2);
+    background: var(--grad-glass-light);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: var(--glass-border);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-xl), var(--glass-inset);
+    max-height: 260px; overflow-y: auto;
+    display: none;
+    overflow: hidden;
+}
+
+.ac-item {
+    display: flex; align-items: center; gap: var(--sp-3);
+    padding: 12px 16px; cursor: pointer;
+    font-size: .875rem; color: var(--c-text);
+    transition: background 0.15s var(--ease);
+    border-bottom: 1px solid var(--c-border-s);
+}
+.ac-item:last-child { border-bottom: none; }
+.ac-item:hover, .ac-item:active {
+    background: rgba(59, 130, 246, 0.07);
+}
+.ac-icon-wrap {
+    width: 34px; height: 34px; border-radius: var(--r-sm); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--glass-b);
+    backdrop-filter: var(--glass-blur-sm);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    border: var(--glass-border-s);
+    color: var(--c-accent); font-size: 13px;
+    box-shadow: var(--shadow-xs);
+}
+.ac-item .ac-text { display: flex; flex-direction: column; min-width: 0; }
+.ac-item .ac-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .875rem; }
+.ac-item .ac-cat { font-size: .72rem; color: var(--c-text-m); margin-top: 1px; }
+
+.ac-empty,
+.rp-ac-empty {
+    padding: 16px 20px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    font-size: 0.85rem !important;
+    font-weight: 500 !important;
+    color: var(--c-text-s) !important;
+    text-align: center !important;
+    cursor: default !important;
+    background: transparent !important;
+}
+
+.ac-empty svg,
+.rp-ac-empty svg,
+.ac-empty i,
+.rp-ac-empty i {
+    flex-shrink: 0 !important;
+    display: inline-block !important;
+    vertical-align: middle !important;
+}

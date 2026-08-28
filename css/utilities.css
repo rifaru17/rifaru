@@ -1,0 +1,390 @@
+/* =============================================================
+   ROUTE PLANNER — RESPONSIVE OVERRIDES (placed last to win cascade)
+   ============================================================= */
+.route-planner-panel {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100% !important;
+    transform: none !important;
+}
+
+/* ─── Collapsible Route Planner Panel ─── */
+.route-planner-panel.collapsed .rp-body {
+    display: none !important;
+}
+
+.route-planner-panel.collapsed {
+    border-radius: 12px !important;
+}
+
+.route-planner-panel.collapsed .rp-header {
+    border-radius: 12px !important;
+    border-bottom: none !important;
+}
+
+/* ─── Route Active State (Header hidden, inputs float to top) ─── */
+.route-planner-panel.route-active .rp-header {
+    display: none !important;
+}
+
+.route-planner-panel.route-active {
+    border-radius: 12px !important;
+}
+
+.route-planner-panel.route-active .rp-body {
+    border-radius: 12px !important;
+}
+
+.leaflet-control-attribution {
+    display: none !important;
+}
+
+/* ─── Dev Mode Crisp 1px Grid Overlay ─── */
+.dev-map-grid-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 400;
+    background-image: 
+        linear-gradient(to right, rgba(37, 99, 235, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(37, 99, 235, 0.18) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+/* =============================================================
+   GOOGLE MAPS POI MARKERS & SPATIAL ANTI-COLLISION LABELS
+   ============================================================= */
+.gmaps-poi-container {
+    overflow: visible !important;
+    background: none !important;
+    border: none !important;
+}
+
+.gmaps-poi-marker {
+    display: inline-block;
+    position: relative;
+    pointer-events: auto;
+    cursor: pointer;
+    transition: transform 0.2s var(--ease-spring);
+}
+
+.gmaps-poi-marker:hover {
+    z-index: 1000 !important;
+}
+
+.gmaps-poi-marker.selected {
+    z-index: 1100 !important;
+}
+
+.gmaps-poi-pin-shell {
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    background: #ffffff;
+    padding: 2px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s var(--ease);
+}
+
+.gmaps-poi-badge-core {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(45deg);
+}
+
+/* Category Colors for Badge Core */
+.cat-poli .gmaps-poi-badge-core       { background: #ea4335; }
+.cat-layanan .gmaps-poi-badge-core    { background: #1a73e8; }
+.cat-penunjang .gmaps-poi-badge-core  { background: #9333ea; }
+.cat-rawat_inap .gmaps-poi-badge-core { background: #e65100; }
+.cat-administrasi .gmaps-poi-badge-core { background: #4f46e5; }
+.cat-fasilitas .gmaps-poi-badge-core  { background: #188038; }
+
+/* =============================================================
+   AUTHENTIC GOOGLE MAPS POI LABELS (Clean Text + White Halo Outline)
+   ============================================================= */
+.gmaps-poi-label {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    left: 28px;
+    right: auto;
+    display: block;
+    width: max-content;
+    max-width: 125px;
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    color: #334155;
+    font-size: 0.74rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    pointer-events: none;
+    transition: opacity 0.2s var(--ease);
+    transform-origin: left center;
+    user-select: none;
+    text-align: left;
+    text-shadow: 
+        -1.5px -1.5px 0 #ffffff,
+         1.5px -1.5px 0 #ffffff,
+        -1.5px  1.5px 0 #ffffff,
+         1.5px  1.5px 0 #ffffff,
+         0 0 4px #ffffff,
+         0 0 6px #ffffff;
+    z-index: 10;
+    opacity: 1 !important;
+}
+
+.gmaps-poi-label span {
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+}
+
+/* Category Specific Google Maps Text Colors */
+.cat-poli .gmaps-poi-label       { color: #d93025; }
+.cat-layanan .gmaps-poi-label    { color: #1a73e8; }
+.cat-penunjang .gmaps-poi-label  { color: #7e22ce; }
+.cat-rawat_inap .gmaps-poi-label { color: #e65100; }
+.cat-administrasi .gmaps-poi-label { color: #4338ca; }
+.cat-fasilitas .gmaps-poi-label  { color: #137333; }
+
+/* Selected marker styling */
+.gmaps-poi-marker.selected .gmaps-poi-label {
+    left: 32px;
+    font-weight: 800;
+    font-size: 0.78rem;
+    text-shadow: 
+        -1.5px -1.5px 0 #ffffff,
+         1.5px -1.5px 0 #ffffff,
+        -1.5px  1.5px 0 #ffffff,
+         1.5px  1.5px 0 #ffffff,
+         0 0 4px #ffffff,
+         0 0 6px #ffffff;
+}
+
+.cat-poli.selected .gmaps-poi-label       { color: #d93025; }
+.cat-layanan.selected .gmaps-poi-label    { color: #1a73e8; }
+.cat-penunjang.selected .gmaps-poi-label  { color: #7e22ce; }
+.cat-rawat_inap.selected .gmaps-poi-label { color: #e65100; }
+.cat-administrasi.selected .gmaps-poi-label { color: #4338ca; }
+.cat-fasilitas.selected .gmaps-poi-label  { color: #137333; }
+
+/* Static Left Position Modifier */
+.gmaps-poi-marker.label-pos-left .gmaps-poi-label {
+    left: auto;
+    right: 28px;
+    text-align: right;
+    transform-origin: right center;
+}
+
+.gmaps-poi-marker.selected.label-pos-left .gmaps-poi-label {
+    left: auto;
+    right: 28px;
+}
+
+/* Focused Category Marker Highlighting (Clean Google Maps Style) */
+.focused-cat-marker {
+    z-index: 980 !important;
+}
+
+.focused-cat-marker .gmaps-poi-marker {
+    transform: scale(1.05);
+}
+
+.focused-cat-marker .gmaps-poi-pin-shell {
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3) !important;
+}
+
+.focused-cat-marker .gmaps-poi-label {
+    font-weight: 800;
+}
+
+/* =============================================================
+   COMPACT DESKTOP — Layar kecil / Desktop Mode di HP (900–1100px)
+   ============================================================= */
+@media (min-width: 900px) and (max-width: 1100px) {
+    /* Sidebar header lebih compact */
+    .sb-header {
+        padding: 14px var(--sp-4) 12px;
+    }
+    .sb-logo {
+        width: 38px; height: 38px;
+    }
+    .sb-title { font-size: .95rem; }
+    .sb-subtitle { font-size: .62rem; }
+
+    /* Search */
+    .sb-search-wrap {
+        padding: var(--sp-2) var(--sp-4);
+    }
+    .sb-search-box input {
+        padding: 8px var(--sp-2);
+        font-size: .8rem;
+    }
+
+    /* Tabs */
+    .sb-tabs {
+        padding: 8px var(--sp-3) 6px;
+        gap: 4px;
+    }
+    .sb-tabs .d-tab {
+        padding: 6px 10px;
+        font-size: .72rem;
+    }
+
+    /* List */
+    .sb-list-wrap {
+        padding: var(--sp-1) var(--sp-3);
+    }
+    .sidebar .d-room {
+        padding: 8px 10px;
+        margin-bottom: 3px;
+        gap: 10px;
+    }
+    .sidebar .d-room-icon {
+        width: 30px; height: 30px;
+    }
+    .sidebar .d-room-name { font-size: .78rem; }
+    .sidebar .d-room-sub  { font-size: .68rem; }
+
+    /* Legend ultra compact */
+    .sb-legend {
+        padding: var(--sp-2) var(--sp-4);
+    }
+
+    /* Detail panel */
+    .sb-detail {
+        padding: var(--sp-3) var(--sp-4);
+    }
+    .sb-detail-title { font-size: .9rem; }
+
+    /* Route planner panel tidak terlalu lebar */
+    .route-planner-panel {
+        max-width: 340px !important;
+        top: 14px;
+    }
+    .rp-title-main { font-size: .92rem; }
+    .rp-title-sub  { font-size: .68rem; }
+
+    /* Zoom control */
+    .leaflet-top.leaflet-left {
+        right: 14px !important;
+        top: 14px !important;
+    }
+}
+
+/* =============================================================
+   INTERAKSI TOMBOL — Spring Press + Ripple  v5.0
+   ============================================================= */
+
+/* ─── 1. Semua elemen interaktif: smooth spring transition ─── */
+button, .ctrl-btn, .quick-cat-chip, .floor-btn,
+.btn-route, .btn-close, .btn-route-capsule, .btn-close-capsule,
+.rp-toggle-btn, .rp-swap-btn, .rp-close-btn,
+.topbar-search-btn, .topbar-logo,
+.d-tab, .sb-tabs .d-tab, .d-room-card, .d-room-nav-btn,
+.ac-item, .rp-ac-item, .bnav-item {
+    position: relative;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    transition:
+        transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.22s ease,
+        border-color 0.22s ease,
+        background 0.22s ease !important;
+}
+
+/* ─── 2. Hover: float naik halus (desktop only) ─── */
+@media (hover: hover) {
+    button:hover:not(:disabled):not(.active),
+    .ctrl-btn:hover,
+    .quick-cat-chip:hover:not(.active),
+    .floor-btn:hover:not(.active),
+    .btn-route-capsule:hover,
+    .btn-close-capsule:hover,
+    .topbar-search-btn:hover,
+    .topbar-logo:hover,
+    .d-room-card:hover,
+    .d-room-nav-btn:hover {
+        transform: translateY(-2px) scale(1.03);
+    }
+}
+
+/* ─── 3. Active: snap tekan cepat + rebound ─── */
+button:active:not(:disabled), .ctrl-btn:active,
+.quick-cat-chip:active, .floor-btn:active,
+.btn-route:active, .btn-close:active,
+.btn-route-capsule:active, .btn-close-capsule:active,
+.rp-toggle-btn:active, .rp-swap-btn:active, .rp-close-btn:active,
+.topbar-search-btn:active, .topbar-logo:active,
+.d-tab:active, .d-room-card:active, .d-room-nav-btn:active,
+.ac-item:active, .rp-ac-item:active {
+    transform: scale(0.94) translateY(1px) !important;
+    transition: transform 0.1s ease !important;
+}
+
+/* ─── 4. Ripple wave dari titik klik ─── */
+.click-ripple-wave {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+        rgba(255,255,255,0.80) 0%,
+        rgba(99,102,241,0.35) 55%,
+        transparent 80%);
+    transform: scale(0);
+    animation: rippleOut 0.6s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+    pointer-events: none;
+    z-index: 9999;
+    mix-blend-mode: screen;
+}
+[data-theme="dark"] .click-ripple-wave {
+    background: radial-gradient(circle,
+        rgba(255,255,255,0.60) 0%,
+        rgba(96,165,250,0.42) 55%,
+        transparent 80%);
+    mix-blend-mode: lighten;
+}
+@keyframes rippleOut {
+    from { transform: scale(0); opacity: 1; }
+    to   { transform: scale(3.0); opacity: 0; }
+}
+
+/* ─── MOBILE PERFORMANCE: Shorter transitions ─── */
+@media (max-width: 899px) {
+    button, .ctrl-btn, .quick-cat-chip, .floor-btn,
+    .btn-route, .btn-close, .btn-route-capsule, .btn-close-capsule,
+    .rp-toggle-btn, .rp-swap-btn, .rp-close-btn,
+    .topbar-search-btn, .topbar-logo,
+    .d-tab, .sb-tabs .d-tab, .d-room-card, .d-room-nav-btn,
+    .ac-item, .rp-ac-item, .bnav-item {
+        transition:
+            transform 0.15s ease,
+            background 0.15s ease !important;
+    }
+    .click-ripple-wave {
+        animation: rippleOut 0.4s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+    }
+}

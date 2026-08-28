@@ -1,0 +1,331 @@
+/* =============================================================
+   GOOGLE MAPS POI MARKERS STYLE (Exact 1:1 replica)
+   ============================================================= */
+.gmaps-poi-container {
+    background: transparent !important;
+    border: none !important;
+    overflow: visible !important;
+    contain: layout style;
+}
+
+.gmaps-poi-marker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+    pointer-events: auto;
+    white-space: nowrap;
+    transform: scale(var(--map-marker-scale, 1));
+    transform-origin: bottom center;
+}
+
+/* Disable CSS transition conflicts and pause animations during native Leaflet zoom movement */
+.leaflet-zoom-anim .gmaps-poi-container,
+.leaflet-zoom-anim .gmaps-poi-marker,
+.leaflet-zoom-anim .gmaps-poi-pin-shell,
+.leaflet-zoom-anim .gmaps-poi-label {
+    transition: none !important;
+    animation: none !important;
+    pointer-events: none !important;
+}
+
+/* Direction: Label on Right (Default) */
+.gmaps-poi-marker.label-dir-right {
+    flex-direction: row;
+}
+
+/* Direction: Label on Left (Prevents collision) */
+.gmaps-poi-marker.label-dir-left,
+.gmaps-poi-marker.label-pos-left {
+    flex-direction: row-reverse;
+}
+
+/* Outer White Teardrop Shell (White border with pointed tail pointing down) */
+.gmaps-poi-pin-shell {
+    width: 26px;
+    height: 26px;
+    background: #ffffff;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    padding: 2.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.28);
+    flex-shrink: 0;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Inner Core: PERFECT CIRCLE with category color fill */
+.gmaps-poi-badge-core {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%; /* Perfect circle! */
+    transform: rotate(45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+}
+
+/* Official Google Maps Category Colors (Applied to Map Pins & Directory Icons) */
+.gmaps-poi-marker.cat-poli .gmaps-poi-badge-core,
+.ic-poli .d-room-icon-inner       { background: #ea4335 !important; } /* Red (Medical) */
+.gmaps-poi-marker.cat-layanan .gmaps-poi-badge-core,
+.ic-layanan .d-room-icon-inner    { background: #1a73e8 !important; } /* Blue (Services) */
+.gmaps-poi-marker.cat-penunjang .gmaps-poi-badge-core,
+.ic-penunjang .d-room-icon-inner  { background: #9333ea !important; } /* Purple (Labs/Support) */
+.gmaps-poi-marker.cat-rawat_inap .gmaps-poi-badge-core,
+.ic-rawat_inap .d-room-icon-inner { background: #e65100 !important; } /* Orange (Beds/Inpatient) */
+.gmaps-poi-marker.cat-administrasi .gmaps-poi-badge-core,
+.ic-administrasi .d-room-icon-inner { background: #4f46e5 !important; } /* Indigo (Admin/Office) */
+.gmaps-poi-marker.cat-fasilitas .gmaps-poi-badge-core,
+.ic-fasilitas .d-room-icon-inner  { background: #188038 !important; } /* Green (Facilities/Public) */
+
+/* Label (Pure Clean Floating Text — No Badge, No Bulky Stroke) */
+.gmaps-poi-label {
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.2;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    pointer-events: none;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    -webkit-text-stroke: 1px #ffffff;
+    paint-order: stroke fill;
+}
+
+/* Category Label Colors (Crisp Pure Colors) */
+.gmaps-poi-marker.cat-poli .gmaps-poi-label       { color: #d93025; }
+.gmaps-poi-marker.cat-layanan .gmaps-poi-label    { color: #1a73e8; }
+.gmaps-poi-marker.cat-penunjang .gmaps-poi-label  { color: #7e22ce; }
+.gmaps-poi-marker.cat-rawat_inap .gmaps-poi-label { color: #e65100; }
+.gmaps-poi-marker.cat-administrasi .gmaps-poi-label { color: #4338ca; }
+.gmaps-poi-marker.cat-fasilitas .gmaps-poi-label  { color: #137333; }
+
+/* Hover & Selected States (Room Clicked / Ubah Rute Preview) */
+.gmaps-poi-marker:hover .gmaps-poi-pin-shell {
+    transform: rotate(-45deg) scale(1.12);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+}
+
+.gmaps-poi-marker.selected {
+    z-index: 1100 !important;
+}
+
+.gmaps-poi-marker.selected .gmaps-poi-pin-shell {
+    transform: rotate(-45deg) scale(1.22);
+    box-shadow: 0 0 0 3.5px rgba(26, 115, 232, 0.45), 0 3px 10px rgba(0, 0, 0, 0.35);
+    transition: transform 0.25s var(--ease-spring), box-shadow 0.25s var(--ease);
+}
+
+.gmaps-poi-marker.selected .gmaps-poi-label {
+    font-weight: 800;
+    font-size: 11.5px;
+    -webkit-text-stroke: 1.2px #ffffff;
+}
+/* Authentic Google Maps Red Teardrop Destination Pin (📍) */
+.destination-poi-container {
+    overflow: visible !important;
+}
+
+.gmaps-poi-marker.destination-pin-marker {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1200 !important;
+}
+
+.gmaps-destination-pin {
+    width: 18px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.3));
+    transition: transform 0.2s var(--ease-spring);
+    flex-shrink: 0;
+}
+
+.gmaps-destination-pin svg {
+    width: 18px;
+    height: 26px;
+    display: block;
+}
+
+.destination-pin-marker .gmaps-poi-label {
+    position: absolute;
+    top: 8px;
+    transform: translateY(-50%);
+    left: 22px;
+    font-weight: 700;
+    font-size: 11px;
+    color: #d93025 !important;
+    -webkit-text-stroke: 1px #ffffff;
+    paint-order: stroke fill;
+    white-space: nowrap;
+    text-shadow: 
+        -1.5px -1.5px 0 #ffffff,
+         1.5px -1.5px 0 #ffffff,
+        -1.5px  1.5px 0 #ffffff,
+         1.5px  1.5px 0 #ffffff,
+         0 0 4px #ffffff,
+         0 0 6px #ffffff;
+}
+
+.destination-pin-marker.label-pos-left .gmaps-poi-label {
+    left: auto;
+    right: 22px;
+    text-align: right;
+}
+
+/* Google Maps Pulsing Blue Dot (Start Point) */
+.google-my-location {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    width: 24px;
+    height: 24px;
+}
+.g-dot-core {
+    width: 14px;
+    height: 14px;
+    background-color: #1a73e8;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+    z-index: 2;
+}
+.g-dot-pulse {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    background-color: rgba(26, 115, 232, 0.3);
+    border-radius: 50%;
+    z-index: 1;
+    animation: gDotPulse 1.8s ease-out infinite;
+}
+@keyframes gDotPulse {
+    0% {
+        transform: scale(0.4);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1.6);
+        opacity: 0;
+    }
+}
+
+/* Blue Pulsing Dot Start Room Name Label */
+.g-user-dot-label {
+    position: absolute;
+    left: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #1a73e8 !important;
+    white-space: nowrap;
+    pointer-events: none;
+    -webkit-text-stroke: 1px #ffffff;
+    paint-order: stroke fill;
+    text-shadow: 
+        -1.5px -1.5px 0 #ffffff,
+         1.5px -1.5px 0 #ffffff,
+        -1.5px  1.5px 0 #ffffff,
+         1.5px  1.5px 0 #ffffff,
+         0 0 4px #ffffff,
+         0 0 6px #ffffff;
+}
+
+/* Interactive Stair Transition Pin & Badge */
+.stair-transition-marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.stair-transition-pin {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stair-pin-badge {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+    color: #ffffff;
+    padding: 3.5px 8px;
+    border-radius: 14px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    font-family: var(--font, sans-serif);
+    box-shadow: 0 3px 10px rgba(139, 92, 246, 0.4), 0 1.5px 3px rgba(0, 0, 0, 0.2);
+    border: 1.5px solid #ffffff;
+    white-space: nowrap;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    user-select: none;
+    margin-bottom: 5px;
+}
+
+.stair-pin-badge::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid #6366f1;
+}
+
+.stair-pin-badge.arrived::after {
+    border-top-color: #059669;
+}
+
+.stair-pin-badge:hover {
+    transform: scale(1.08);
+    box-shadow: 0 6px 18px rgba(139, 92, 246, 0.6), 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.stair-pin-badge.arrived {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.45), 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.stair-pin-pulse {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 20px;
+    background: rgba(139, 92, 246, 0.4);
+    z-index: -1;
+    animation: stairPulse 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+@keyframes stairPulse {
+    0% {
+        transform: scale(0.95);
+        opacity: 0.8;
+    }
+    100% {
+        transform: scale(1.25);
+        opacity: 0;
+    }
+}
+

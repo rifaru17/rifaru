@@ -1,0 +1,178 @@
+/* =============================================================
+   PETA — LEAFLET MAP
+   ============================================================= */
+#map, .leaflet-container {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: #f4f4f4 !important;
+}
+
+#map .leaflet-image-layer {
+    filter: none !important;
+    image-rendering: auto;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+}
+
+/* ─── GPU HARDWARE ACCELERATION & INSTANT 0MS TOUCH ISOLATION ─── */
+#map {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    touch-action: pan-x pan-y pinch-zoom !important;
+    -webkit-touch-callout: none !important;
+    overscroll-behavior: none !important;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* Disable marker transitions during native Leaflet zoom animation */
+.leaflet-zoom-anim .gmaps-poi-marker,
+.leaflet-zoom-anim .gmaps-poi-label,
+.leaflet-zoom-anim .leaflet-marker-icon,
+.leaflet-zoom-anim .leaflet-popup {
+    transition: none !important;
+    pointer-events: none !important;
+    animation: none !important;
+}
+
+/* Leaflet Overrides */
+.leaflet-container { font-family: var(--font) !important; }
+
+.leaflet-bar {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+}
+
+.leaflet-bar a {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 50% !important;
+    background: #ffffff !important;
+    border: 1px solid rgba(203, 213, 225, 0.6) !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+    color: #334155 !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    line-height: 36px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all 0.2s var(--ease-spring) !important;
+}
+
+.leaflet-bar a:hover {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: rgba(148, 163, 184, 0.8) !important;
+    transform: scale(1.06) !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14) !important;
+}
+
+/* Popup */
+.leaflet-popup-content-wrapper {
+    background: #ffffff !important;
+    border-radius: var(--r-lg) !important;
+    box-shadow: var(--shadow-xl) !important;
+    padding: 0 !important;
+    border: 1px solid rgba(203, 213, 225, 0.7) !important;
+    overflow: hidden;
+}
+.leaflet-popup-content {
+    margin: 0 !important;
+    font-family: var(--font) !important;
+    width: 240px !important;
+}
+.leaflet-popup-tip { background: #ffffff !important; }
+.leaflet-popup-close-button {
+    color: var(--c-text-m) !important;
+    font-size: 20px !important;
+    top: 10px !important; right: 12px !important;
+    width: 28px !important; height: 28px !important;
+    border-radius: 50% !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+}
+.leaflet-popup-close-button:hover { color: var(--c-text) !important; background: rgba(0,0,0,.06) !important; }
+
+/* Popup Content */
+.popup-inner { padding: 16px 18px 14px; }
+.popup-header { margin-bottom: 10px; }
+.popup-title { font-weight: 700; font-size: .95rem; color: var(--c-primary); line-height: 1.3; margin-bottom: 4px; }
+.popup-category {
+    display: inline-block;
+    font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+    padding: 2px 8px; border-radius: var(--r-full);
+    background: var(--c-primary-bg); color: var(--c-primary-m);
+}
+.popup-meta-row { display: flex; align-items: center; gap: 8px; font-size: .78rem; color: var(--c-text-m); margin-bottom: 4px; }
+.popup-meta-row i { color: var(--c-primary-l); width: 14px; text-align: center; }
+.popup-desc { font-size: .75rem; color: var(--c-text-m); line-height: 1.5; margin: 10px 0; padding: 8px; background: var(--c-surface-2); border-radius: var(--r-sm); }
+.popup-footer { padding: 12px 18px; border-top: 1px solid var(--c-border); }
+.popup-btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%; padding: 9px 16px;
+    background: linear-gradient(135deg, #1a73e8 0%, #1557b0 100%);
+    color: #ffffff !important;
+    border: none;
+    border-radius: var(--r-sm); font-size: .8rem; font-weight: 700;
+    cursor: pointer; transition: all .2s var(--ease);
+    box-shadow: 0 4px 14px rgba(26, 115, 232, 0.35);
+}
+.popup-btn i { color: #ffffff !important; }
+.popup-btn:hover { transform: translateY(-1px); background: linear-gradient(135deg, #1557b0 0%, #104791 100%); color: #ffffff !important; box-shadow: 0 6px 18px rgba(26, 115, 232, 0.45); }
+.popup-btn:active { transform: translateY(0); }
+
+/* Route & Navigation (Google Maps Style - Hardware Accelerated) */
+.google-route-outline,
+.google-route-inner {
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    pointer-events: none !important;
+}
+.google-route-outline {
+    filter: none !important;
+}
+
+/* Custom Room Marker Styles */
+.leaflet-marker-icon {
+    transition: none !important;
+}
+.custom-room-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* Dynamic Google Maps Style Zoom Scaling for Markers */
+.custom-room-icon > div,
+.google-my-location,
+.google-red-pin {
+    transform: scale(var(--map-marker-scale, 1)) !important;
+    transform-origin: center center;
+}
+
+.google-red-pin {
+    transform-origin: bottom center !important;
+}
+@keyframes selectedRoomPulse {
+    0% {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3), 0 0 0 0px rgba(37, 99, 235, 0.6);
+    }
+    70% {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3), 0 0 0 10px rgba(37, 99, 235, 0);
+    }
+    100% {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3), 0 0 0 0px rgba(37, 99, 235, 0);
+    }
+}
+.selected-room-pulse > div {
+    animation: selectedRoomPulse 1.8s ease-out infinite;
+    will-change: box-shadow;
+}

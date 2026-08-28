@@ -1,0 +1,214 @@
+/* =============================================================
+   BOTTOM DRAWER (Mobile) — Glassmorphism v3.0
+   ============================================================= */
+.drawer-scrim {
+    position: fixed; inset: 0; z-index: 1050;
+    background: rgba(15, 23, 42, 0.45);
+    opacity: 0; pointer-events: none;
+    transition: opacity .3s var(--ease);
+}
+.drawer-scrim.open { opacity: 1; pointer-events: auto; }
+
+.drawer {
+    position: fixed;
+    left: 0; right: 0;
+    bottom: var(--bottomnav-h, 64px);
+    z-index: 1060;
+    height: 75vh;
+    max-height: calc(100vh - 100px);
+    max-height: calc(100dvh - 100px);
+    background: #ffffff;
+    border: 1px solid rgba(203, 213, 225, 0.6);
+    border-bottom: none;
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -12px 48px rgba(15, 23, 42, 0.2);
+    transform: translateY(calc(100% + var(--bottomnav-h, 64px)));
+    transition: transform .38s var(--ease), max-height .3s var(--ease);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+}
+.drawer.open { transform: translateY(0); }
+
+/* Handle */
+.drawer-handle {
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 10px 0 2px;
+    cursor: pointer;
+}
+.drawer-handle i {
+    font-size: 1.05rem;
+    color: var(--c-text-s);
+    transition: transform 0.25s var(--ease-spring), color 0.2s ease;
+}
+.drawer-handle:hover i {
+    color: var(--c-text-m);
+    transform: translateY(2px);
+}
+
+/* Header */
+.drawer-header {
+    flex-shrink: 0;
+    padding: 4px 16px 12px;
+    display: flex; align-items: center; justify-content: flex-start;
+    border-bottom: 1px solid var(--c-border);
+}
+.drawer-header h2 {
+    font-size: 1rem; font-weight: 700; color: var(--c-primary);
+    display: flex; align-items: center; gap: 10px;
+}
+.drawer-header h2 i { color: var(--c-accent); font-size: 1.05rem; }
+
+/* List */
+.drawer-list {
+    flex: 1;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+    padding: 12px 14px 40px;
+}
+.drawer-list::-webkit-scrollbar { width: 5px; }
+.drawer-list::-webkit-scrollbar-thumb {
+    background: var(--glass-dark); border-radius: 4px;
+}
+
+/* ─── Room Card — Glass Card ─── */
+.d-room-card {
+    background: var(--glass-b);
+    border-radius: var(--r-md);
+    border: var(--glass-border);
+    box-shadow: var(--shadow-sm);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    cursor: pointer;
+    position: relative;
+}
+.d-room-card:hover {
+    background: var(--glass);
+    border-color: rgba(255, 255, 255, 0.75);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+}
+.d-room-card.active {
+    border-color: rgba(59, 130, 246, 0.5);
+    background: rgba(59, 130, 246, 0.08);
+    box-shadow:
+        0 0 0 1.5px rgba(59, 130, 246, 0.3),
+        var(--shadow-md);
+}
+
+.d-room-card-header {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+}
+.d-room-card-title { flex: 1; min-width: 0; }
+.d-room-card-title .d-room-name {
+    font-size: 0.92rem; font-weight: 700;
+    color: var(--c-text);
+    line-height: 1.3; margin-bottom: 3px;
+}
+
+/* Badges */
+.d-room-badges { display: flex; align-items: center; gap: 6px; }
+.cat-pill {
+    font-size: 0.68rem; font-weight: 600;
+    color: var(--c-text-m);
+    background: var(--glass-b);
+    border: var(--glass-border-s);
+    padding: 2px 8px;
+    border-radius: 10px;
+}
+
+/* Nav Button */
+.d-room-nav-btn {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: var(--glass-border);
+    background: var(--glass-b);
+    color: var(--c-accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    flex-shrink: 0;
+}
+.d-room-card:hover .d-room-nav-btn {
+    background: var(--c-accent);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
+    transform: scale(1.05);
+}
+
+/* Doctor Roster */
+.d-doc-roster {
+    display: flex; flex-direction: column; gap: 6px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--c-border-hard);
+}
+.d-doc-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 6px 10px;
+    background: var(--glass-b);
+    border-radius: var(--r-sm);
+    border: var(--glass-border-s);
+}
+.d-doc-item.generic-item {
+    padding: 4px 8px;
+    background: transparent;
+    border: none;
+}
+
+.d-doc-avatar {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(59, 130, 246, 0.12);
+    color: var(--c-accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; flex-shrink: 0; margin-top: 1px;
+}
+.d-doc-meta { flex: 1; min-width: 0; }
+.d-doc-name {
+    font-size: 0.82rem; font-weight: 600;
+    color: var(--c-text); line-height: 1.35;
+}
+.d-doc-days {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 0.72rem; font-weight: 600;
+    color: var(--c-emerald);
+    background: var(--c-emerald-bg);
+    padding: 2px 8px; border-radius: 6px; margin-top: 3px;
+}
+.d-doc-days.generic-days {
+    color: var(--c-text-m);
+    background: var(--glass-b);
+}
+
+/* Room Icon Pin */
+.d-room-icon {
+    width: 34px; height: 34px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    background: var(--glass-strong);
+    padding: 3px;
+    box-shadow: var(--shadow-md), 0 0 0 1px rgba(0,0,0,0.08);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-right: 2px;
+}
+.d-room-icon-inner {
+    width: 100%; height: 100%; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transform: rotate(45deg);
+}
+.ic-poli .d-room-icon-inner       { background: #ea4335; }
+.ic-layanan .d-room-icon-inner    { background: #1a73e8; }
+.ic-penunjang .d-room-icon-inner  { background: #9333ea; }
+.ic-rawat_inap .d-room-icon-inner { background: #e65100; }
+.ic-fasilitas .d-room-icon-inner  { background: #188038; }
+
+.d-room-icon svg, .d-room-icon [data-lucide], .d-room-icon i {
+    width: 15px !important; height: 15px !important;
+    color: #ffffff !important; stroke: #ffffff !important;
+    stroke-width: 2.2px !important;
+}
+
+.drawer-empty i { display: block; font-size: 2rem; margin-bottom: 12px; opacity: .4; }

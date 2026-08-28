@@ -1,0 +1,35 @@
+/* =============================================================
+   NAV-RS — REDESIGN v2.0
+   Mobile-first · 3 Breakpoints · Glassmorphism Premium
+   ============================================================= */
+
+/* ─── BASE & TOKENS ─── */
+@import url('./css/tokens.css');
+@import url('./css/base.css');
+
+/* ─── COMPONENTS ─── */
+@import url('./css/components/map.css');
+@import url('./css/components/poi-markers.css');
+@import url('./css/components/topbar.css');
+@import url('./css/components/search.css');
+@import url('./css/components/map-controls.css');
+@import url('./css/components/floor-switcher.css');
+@import url('./css/components/bottom-nav.css');
+@import url('./css/components/drawer.css');
+@import url('./css/components/sidebar.css');
+
+/* ─── LAYOUT OVERRIDES ─── */
+@import url('./css/layout.css');
+
+/* ─── COMPONENTS (Cont.) ─── */
+@import url('./css/components/detail-card.css');
+@import url('./css/components/dev-editor.css');
+@import url('./css/components/dev-login.css');
+@import url('./css/components/route-planner.css');
+
+/* ─── DARK MODE OVERRIDES ─── */
+@import url('./css/components/dark-mode.css');
+
+/* ─── UTILITIES & ANTI-COLLISION LABELS ─── */
+@import url('./css/utilities.css');
+

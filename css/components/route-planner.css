@@ -1,0 +1,618 @@
+/* =============================================================
+   GOOGLE MAPS STYLE ROUTE PLANNER PANEL — Glassmorphism v3.0
+   ============================================================= */
+/* ─── Route Planner Panel (100% Solid White Surface) ─── */
+.route-planner-panel {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    border: 1px solid rgba(203, 213, 225, 0.7) !important;
+    border-radius: var(--r-lg);
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.10), 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+    z-index: 2000;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s var(--ease);
+    font-family: var(--font);
+    overflow: visible;
+}
+
+/* ─── Header ─── */
+.rp-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    background: transparent;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    flex-shrink: 0;
+}
+
+.rp-logo {
+    height: 40px;
+    width: 40px;
+    object-fit: contain;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-sm);
+}
+
+.rp-title-text-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.rp-title-main {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--c-primary);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+}
+
+.rp-title-sub {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--c-text-m);
+    line-height: 1.2;
+}
+
+.rp-toggle-btn {
+    border: none;
+    background: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    color: var(--c-text-m);
+    font-size: 0.95rem;
+    transition: all 0.2s var(--ease);
+    flex-shrink: 0;
+    background: #f1f5f9;
+    border: 1px solid rgba(203, 213, 225, 0.5);
+}
+.rp-toggle-btn:hover {
+    color: var(--c-text);
+    background: #ffffff;
+    transform: scale(1.12);
+}
+
+/* ─── Body ─── */
+.rp-body {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    position: relative;
+    background: transparent;
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
+}
+
+/* ─── Left Side Indicators ─── */
+.rp-side-indicators {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    width: 20px;
+    align-self: stretch;
+    padding: 4px 0;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.rp-indicator-start {
+    width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center;
+}
+.rp-indicator-start .g-dot-pulse { display: none !important; }
+.rp-indicator-start .g-dot-core {
+    width: 11px; height: 11px;
+    background-color: var(--c-accent);
+    border: 2.5px solid #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+}
+
+.rp-indicator-dots {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 3.5px; flex: 1; margin: 2px 0;
+}
+.rp-indicator-dots span {
+    width: 3px; height: 3px;
+    background-color: var(--c-text-s);
+    border-radius: 50%;
+    display: block;
+}
+
+.rp-indicator-end {
+    width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center;
+}
+.rp-indicator-end .g-pin-shadow { display: none !important; }
+.rp-indicator-end .g-pin-svg-wrap {
+    width: 18px !important; height: 18px !important;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.2)) !important;
+    transform: none !important;
+}
+.rp-indicator-end svg { width: 18px !important; height: 18px !important; }
+
+/* ─── Fields container ─── */
+.rp-fields {
+    flex: 1; display: flex; flex-direction: column;
+    gap: 6px; position: relative; min-width: 0;
+}
+
+/* ─── Field row — glass input ─── */
+.rp-field-row {
+    display: flex;
+    align-items: center;
+    background: #f1f5f9;
+    border: 1px solid rgba(203, 213, 225, 0.7);
+    border-radius: var(--r-sm);
+    padding: 6px 10px;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    position: relative;
+    z-index: 1;
+    cursor: text;
+}
+
+.rp-field-row:hover {
+    background: var(--glass);
+    border-color: rgba(203, 213, 225, 0.8);
+    box-shadow: var(--shadow-sm);
+}
+
+.rp-field-row.active-selecting {
+    border-color: rgba(59, 130, 246, 0.5) !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15), var(--shadow-sm) !important;
+    background: var(--glass-strong) !important;
+}
+
+.rp-field-row.shake-prompt {
+    animation: rpShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes rpShake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-4px); }
+    40%, 80% { transform: translateX(4px); }
+}
+
+.rp-select-display {
+    flex: 1; border: none; background: transparent; outline: none;
+    font-size: 0.82rem; font-weight: 500; color: var(--c-text);
+    font-family: var(--font); width: 100%;
+    line-height: 1.3; min-width: 0;
+}
+.rp-select-display::placeholder {
+    color: var(--c-text-s); font-weight: 400;
+}
+
+/* Warning/error highlights */
+.rp-select-display.input-warning::placeholder,
+.rp-select-display.input-error::placeholder {
+    color: var(--c-rose) !important;
+    font-weight: 700 !important;
+}
+.rp-field-row.input-warning-row,
+.rp-field-row.input-error-row {
+    border-color: var(--c-rose) !important;
+    box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.15) !important;
+    background: var(--c-rose-bg) !important;
+}
+
+/* ─── Action column ─── */
+.rp-actions-column {
+    display: flex; flex-direction: column;
+    gap: 8px; flex-shrink: 0; align-self: center;
+}
+
+.rp-swap-btn, .rp-close-btn {
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.95rem; color: var(--c-text-m);
+    background: var(--glass-b);
+    backdrop-filter: var(--glass-blur-sm);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    border: var(--glass-border-s);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s var(--ease);
+    flex-shrink: 0;
+}
+.rp-swap-btn:hover {
+    color: var(--c-accent);
+    background: var(--glass);
+    transform: scale(1.15);
+}
+.rp-close-btn:hover {
+    color: var(--c-rose);
+    background: var(--glass);
+    transform: scale(1.15);
+}
+
+/* ─── Autocomplete Dropdown (Frosted Light Glass) ─── */
+.rp-autocomplete-list {
+    position: absolute !important;
+    top: calc(100% + 6px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    border: 1px solid rgba(203, 213, 225, 0.7) !important;
+    border-radius: var(--r-md);
+    box-shadow: 0 12px 36px rgba(15, 23, 42, 0.14) !important;
+    max-height: 220px;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    scrollbar-width: none !important; /* Firefox */
+    -ms-overflow-style: none !important; /* IE/Edge */
+    z-index: 3000;
+    list-style: none;
+    padding: 6px 0;
+    outline: none !important;
+}
+
+.rp-autocomplete-list::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    background: transparent !important;
+}
+.rp-autocomplete-list::-webkit-scrollbar-track {
+    display: none !important;
+    background: transparent !important;
+    border: none !important;
+}
+.rp-autocomplete-list::-webkit-scrollbar-thumb {
+    display: none !important;
+}
+
+.rp-ac-item {
+    padding: 10px 16px;
+    cursor: pointer;
+    font-size: 0.85rem; font-weight: 500; color: var(--c-text);
+    transition: background 0.12s;
+    display: flex; align-items: center; gap: 12px;
+}
+.rp-ac-item:hover {
+    background: rgba(59, 130, 246, 0.08);
+    color: var(--c-primary);
+}
+.rp-ac-icon {
+    color: var(--c-text-s); font-size: 0.85rem;
+    width: 18px; text-align: center; flex-shrink: 0;
+}
+.rp-ac-item:hover .rp-ac-icon { color: var(--c-accent); }
+.rp-ac-text {
+    flex: 1; min-width: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ─── TURN-BY-TURN GUIDANCE CONTAINER ─── */
+.rp-guidance-container {
+    border-top: 1px solid rgba(148, 163, 184, 0.2);
+    padding: 10px 12px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.rp-guidance-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+/* Active Step Carousel Card (Spacious All-in-One) */
+.rp-active-step-card {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--r-md);
+    background: #ffffff;
+    border: 1px solid rgba(203, 213, 225, 0.7);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+}
+
+.rp-btn-toggle-steps-outer {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: var(--r-md, 14px);
+    background: #ffffff;
+    border: 1.5px solid rgba(59, 130, 246, 0.35);
+    color: #2563eb;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+    transition: all 0.22s var(--ease-spring, cubic-bezier(0.175, 0.885, 0.32, 1.275));
+    align-self: stretch;
+    min-width: 58px;
+}
+
+.rp-btn-toggle-steps-outer:hover {
+    background: #f8fafc;
+    color: #1d4ed8;
+    transform: translateY(-2px);
+    border-color: rgba(59, 130, 246, 0.55);
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.18);
+}
+
+.rp-outer-count-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    margin-top: 1px;
+}
+
+.rp-outer-count-label {
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    opacity: 0.75;
+    text-transform: uppercase;
+    color: #3b82f6;
+}
+
+.rp-outer-count-val {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #1d4ed8;
+    line-height: 1.1;
+}
+
+.rp-outer-detail-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+    transition: all 0.22s ease;
+    margin-top: 0px;
+    margin-bottom: 1px;
+}
+
+.rp-btn-toggle-steps-outer:hover .rp-outer-detail-btn {
+    transform: scale(1.12);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.45);
+}
+
+/* Expanded state (showing X icon button) */
+.rp-btn-toggle-steps-outer.is-expanded {
+    border-color: rgba(239, 68, 68, 0.4);
+    background: #fef2f2;
+}
+
+.rp-btn-toggle-steps-outer.is-expanded .rp-outer-count-label,
+.rp-btn-toggle-steps-outer.is-expanded .rp-outer-count-val {
+    color: #dc2626;
+}
+
+.rp-btn-toggle-steps-outer.is-expanded .rp-outer-detail-btn {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.35);
+}
+
+
+.rp-step-icon-wrap {
+    width: 32px;
+    height: 32px;
+    margin-top: 2px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.88rem;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+}
+
+.rp-step-icon-wrap.step-icon-start {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+}
+.rp-step-icon-wrap.step-icon-end {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+}
+.rp-step-icon-wrap.step-icon-stairs {
+    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+    box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
+}
+
+/* Step Icon Wrapping */
+
+.rp-step-text-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.rp-step-title {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.rp-step-subtext {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #64748b;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.rp-step-footer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.rp-step-est-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: var(--r-full);
+    background: rgba(37, 99, 235, 0.12);
+    color: #2563eb;
+    font-size: 0.72rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.rp-step-arrows-group {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    background: #f8fafc;
+    border: 1px solid rgba(203, 213, 225, 0.5);
+    border-radius: var(--r-full);
+    padding: 1px 3px;
+}
+
+.rp-arrow-divider {
+    width: 1px;
+    height: 12px;
+    background: rgba(148, 163, 184, 0.3);
+}
+
+.rp-step-nav-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.18s ease;
+}
+.rp-step-nav-btn:hover:not(:disabled) {
+    background: #ffffff;
+    color: #0f172a;
+    transform: scale(1.1);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+}
+.rp-step-nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+.rp-step-nav-btn:hover:not(:disabled) {
+    background: #ffffff;
+    color: #0f172a;
+    transform: scale(1.1);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+}
+.rp-step-nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+/* Expandable Full Step List */
+.rp-full-step-list {
+    max-height: 180px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 4px;
+    padding-right: 2px;
+}
+
+.rp-full-step-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border-radius: var(--r-sm);
+    background: #f8fafc;
+    border: 1px solid rgba(203, 213, 225, 0.5);
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+.rp-full-step-item:hover,
+.rp-full-step-item.active {
+    background: #ffffff;
+    border-color: rgba(59, 130, 246, 0.4);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.rp-step-item-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    background: rgba(37, 99, 235, 0.12);
+    color: #2563eb;
+    flex-shrink: 0;
+}
+.rp-step-item-icon.step-icon-start {
+    background: rgba(16, 185, 129, 0.15); color: #059669;
+}
+.rp-step-item-icon.step-icon-end {
+    background: rgba(239, 68, 68, 0.15); color: #dc2626;
+}
+.rp-step-item-icon.step-icon-stairs {
+    background: rgba(139, 92, 246, 0.15); color: #7c3aed;
+}
+
+.rp-step-item-body {
+    flex: 1;
+    min-width: 0;
+}
+.rp-step-item-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.2;
+}
+.rp-step-item-sub {
+    font-size: 0.7rem;
+    color: #64748b;
+    line-height: 1.2;
+}

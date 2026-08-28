@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#f8fafc">
+    <title>Navigasi RSUD H. Badaruddin Kasim Tabalong</title>
+    <meta property="og:title" content="Navigasi RSUD H. Badaruddin Kasim Tabalong">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/jpeg" href="logo.jpg">
+    <link rel="apple-touch-icon" href="logo.jpg">
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
+
+    <!-- Leaflet.js CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+    <!-- Style External -->
+    <link rel="stylesheet" href="style.css?v=1175">
+
+    <!-- FOUC Prevention: Apply light mode before first paint -->
+    <script>
+      (function(){
+        var t;
+        try { t = localStorage.getItem('nav_rs_theme'); } catch(e) {}
+        if (!t) {
+          t = 'light';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'dark' ? '#242424' : '#f8fafc');
+      })();
+    </script>
+
+    <style>
+        /* TOP FLOATING STACK (ROUTE PLANNER + QUICK CATEGORY CAROUSEL) */
+        .top-floating-stack {
+            position: fixed !important;
+            top: 14px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            width: calc(100vw - 24px) !important;
+            max-width: 440px !important;
+            z-index: 2000 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 8px !important;
+            pointer-events: none !important;
+            transition: opacity 0.25s var(--ease, cubic-bezier(.4, 0, .2, 1)) !important;
+        }
+        .top-floating-stack > * {
+            pointer-events: auto !important;
+        }
+        .top-floating-stack .route-planner-panel {
+            position: relative !important;
+            top: auto !important;
+            left: auto !important;
+            right: auto !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+        }
+
+        /* QUICK CATEGORY CHIPS (GLASSMORPHISM TOP CAROUSEL) */
+        .quick-category-bar {
+            position: relative !important;
+            top: auto !important;
+            bottom: auto !important;
+            left: auto !important;
+            right: auto !important;
+            width: 100% !important;
+            z-index: 2100 !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            overflow-x: auto !important;
+            padding: 8px 4px !important;
+            margin: -4px 0 !important;
+            scroll-behavior: smooth !important;
+            -webkit-overflow-scrolling: touch !important;
+            pointer-events: auto !important;
+            cursor: grab !important;
+            user-select: none !important;
+            transition: opacity 0.3s var(--ease, cubic-bezier(.4, 0, .2, 1)) !important;
+        }
+        .quick-category-bar.dragging {
+            cursor: grabbing !important;
+            scroll-behavior: auto !important;
+        }
+        .quick-category-bar::-webkit-scrollbar {
+            display: none !important;
+        }
+        body.rp-ac-open .quick-category-bar,
+        .route-planner-panel.ac-open ~ .quick-category-bar {
+            display: none !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            transform: none !important;
+        }
+
+        .quick-cat-chip:focus,
+        .quick-cat-chip:focus-visible {
+            outline: none !important;
+        }
+
+
+        /* BOTTOM-RIGHT FAB ACTION CLUSTER (FLOOR SWITCHER + RESET VIEW) */
+        .bottom-action-cluster {
+            position: fixed !important;
+            bottom: 16px !important;
+            right: 14px !important;
+            left: auto !important;
+            z-index: 999999 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            pointer-events: auto !important;
+            transition: opacity 0.25s var(--ease, cubic-bezier(.4, 0, .2, 1)), transform 0.25s var(--ease, cubic-bezier(.4, 0, .2, 1)), visibility 0.25s !important;
+        }
+
+        /* ============ INFO RS & SOCIAL MEDIA POPOVER ============ */
+        .bottom-social-cluster {
+            position: fixed !important;
+            bottom: 16px !important;
+            left: 14px !important;
+            right: auto !important;
+            z-index: 999999 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            pointer-events: auto !important;
+        }
+
+        .info-rs-popover {
+            position: absolute !important;
+            bottom: 48px !important;
+            left: 0 !important;
+            width: 240px !important;
+            background: #ffffff !important;
+            border: 1px solid rgba(203, 213, 225, 0.7) !important;
+            border-radius: 20px !important;
+            padding: 12px !important;
+            box-shadow: 0 8px 32px rgba(15, 23, 42, 0.12) !important;
+            animation: popoverFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+            z-index: 1000000 !important;
+        }
+
+        [data-theme="dark"] .info-rs-popover {
+            background: #0f172a !important;
+            border-color: rgba(255, 255, 255, 0.16) !important;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6) !important;
+        }
+
+        @keyframes popoverFadeIn {
+            from { opacity: 0; transform: translateY(8px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .info-rs-header {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            padding-bottom: 6px !important;
+            margin-bottom: 6px !important;
+            border-bottom: 1px solid rgba(203, 213, 225, 0.4) !important;
+        }
+
+        .info-rs-section-title {
+            font-size: 0.68rem !important;
+            font-weight: 700 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.04em !important;
+            color: #475569 !important;
+            margin: 0 !important;
+        }
+        [data-theme="dark"] .info-rs-section-title {
+            color: #94a3b8 !important;
+        }
+
+        .info-rs-close {
+            background: transparent !important;
+            border: none !important;
+            color: #64748b !important;
+            cursor: pointer !important;
+            padding: 2px 4px !important;
+            font-size: 0.85rem !important;
+            border-radius: 6px !important;
+            transition: all 0.15s ease !important;
+        }
+        .info-rs-close:hover {
+            color: #0f172a !important;
+            background: rgba(241, 245, 249, 0.8) !important;
+        }
+        [data-theme="dark"] .info-rs-close:hover {
+            color: #ffffff !important;
+            background: rgba(255, 255, 255, 0.12) !important;
+        }
+
+        .info-rs-links {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 6px !important;
+        }
+
+        .info-rs-chip {
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            padding: 7px 10px !important;
+            border-radius: 12px !important;
+            background: rgba(241, 245, 249, 0.8) !important;
+            border: 1px solid rgba(203, 213, 225, 0.6) !important;
+            text-decoration: none !important;
+            color: #334155 !important;
+            font-size: 0.78rem !important;
+            font-weight: 600 !important;
+            transition: all 0.2s var(--ease) !important;
+        }
+
+        [data-theme="dark"] .info-rs-chip {
+            background: #1e293b !important;
+            border-color: rgba(255, 255, 255, 0.12) !important;
+            color: #e2e8f0 !important;
+        }
+
+        .info-rs-chip:hover {
+            background: #ffffff !important;
+            border-color: rgba(148, 163, 184, 0.8) !important;
+            transform: translateX(3px) !important;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
+        }
+
+        [data-theme="dark"] .info-rs-chip:hover {
+            background: #334155 !important;
+            border-color: rgba(255, 255, 255, 0.25) !important;
+            color: #ffffff !important;
+        }
+
+        .info-rs-chip i:first-child {
+            font-size: 1rem !important;
+            width: 18px !important;
+            text-align: center !important;
+        }
+        .info-rs-chip.website i:first-child { color: #0284c7 !important; }
+        .info-rs-chip.instagram i:first-child { color: #e1306c !important; }
+        .info-rs-chip.youtube i:first-child { color: #ff0000 !important; }
+
+        .chip-arrow {
+            margin-left: auto !important;
+            font-size: 0.65rem !important;
+            color: #94a3b8 !important;
+            opacity: 0.7 !important;
+            transition: transform 0.18s ease, opacity 0.18s ease !important;
+        }
+        .info-rs-chip:hover .chip-arrow {
+            opacity: 1 !important;
+            transform: translate(1px, -1px) !important;
+        }
+
+        /* Hide social media cluster immediately without animation when any room detail capsule, route planner, drawer, or dropdown is open */
+        body.detail-capsule-open .bottom-social-cluster,
+        body.rp-ac-open .bottom-social-cluster,
+        body.rp-steps-open .bottom-social-cluster,
+        body.route-active .bottom-social-cluster,
+        body.drawer-open .bottom-social-cluster,
+        body.sidebar-open .bottom-social-cluster,
+        body.dev-mode .bottom-social-cluster {
+            display: none !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            transition: none !important;
+            transform: none !important;
+        }
+
+        .floor-switch-track {
+            display: inline-flex !important;
+            align-items: center !important;
+            background: #ffffff !important;
+            border: 1px solid rgba(203, 213, 225, 0.7) !important;
+            border-radius: 30px !important;
+            padding: 3px !important;
+            gap: 3px !important;
+            pointer-events: auto !important;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+        }
+        .floor-switch-track .floor-btn {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 5px !important;
+            padding: 5px 13px !important;
+            border-radius: 24px !important;
+            background: transparent !important;
+            border: 1px solid transparent !important;
+            color: #64748b !important;
+            font-weight: 700 !important;
+            font-size: 0.75rem !important;
+            font-family: var(--font, 'Inter', sans-serif) !important;
+            cursor: pointer !important;
+            pointer-events: auto !important;
+            user-select: none !important;
+            -webkit-tap-highlight-color: transparent !important;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            white-space: nowrap !important;
+        }
+        .floor-switch-track .floor-btn i {
+            font-size: 0.75rem !important;
+            color: inherit !important;
+        }
+        .floor-switch-track .floor-btn.active {
+            background: #f1f5f9 !important;
+            color: #0f172a !important;
+            font-weight: 800 !important;
+            border: 1px solid rgba(148, 163, 184, 0.6) !important;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+        }
+        .floor-switch-track .floor-btn.active i {
+            color: #0f172a !important;
+        }
+
+        /* Resting State (100% Solid White FAB Buttons - Zero Blur) */
+        .bottom-action-cluster .ctrl-btn,
+        .bottom-social-cluster .ctrl-btn,
+        #btnReset,
+        #btnThemeToggle,
+        #btnInfoRsToggle {
+            width: 36px !important;
+            height: 36px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            background: #ffffff !important;
+            border: 1px solid rgba(203, 213, 225, 0.7) !important;
+            border-radius: 50% !important;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+            color: #334155 !important;
+            font-size: 13px !important;
+            cursor: pointer !important;
+            pointer-events: auto !important;
+            user-select: none !important;
+            -webkit-tap-highlight-color: transparent !important;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+            flex-shrink: 0 !important;
+        }
+        .bottom-action-cluster .ctrl-btn i,
+        .bottom-social-cluster .ctrl-btn i,
+        #btnReset i,
+        #btnThemeToggle i,
+        #btnInfoRsToggle i {
+            color: #475569 !important;
+            transition: color 0.2s, transform 0.2s !important;
+        }
+
+        /* Hover State */
+        @media (hover: hover) {
+            .bottom-action-cluster .ctrl-btn:hover,
+            .bottom-social-cluster .ctrl-btn:hover,
+            #btnReset:hover,
+            #btnThemeToggle:hover,
+            #btnInfoRsToggle:hover {
+                background: #ffffff !important;
+                border-color: rgba(148, 163, 184, 0.8) !important;
+                color: #0f172a !important;
+                transform: translateY(-1px) scale(1.05) !important;
+                box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12) !important;
+            }
+            .bottom-action-cluster .ctrl-btn:hover i,
+            .bottom-social-cluster .ctrl-btn:hover i,
+            #btnReset:hover i,
+            #btnThemeToggle:hover i,
+            #btnInfoRsToggle:hover i {
+                color: #0f172a !important;
+            }
+        }
+
+        /* Clicked / Active Press State */
+        .bottom-action-cluster .ctrl-btn:active,
+        .bottom-social-cluster .ctrl-btn:active,
+        #btnReset:active,
+        #btnThemeToggle:active,
+        #btnInfoRsToggle:active {
+            background: #f1f5f9 !important;
+            border-color: rgba(148, 163, 184, 0.6) !important;
+            color: #0f172a !important;
+            transform: scale(0.92) translateY(1px) !important;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12) !important;
+        }
+        .bottom-action-cluster .ctrl-btn:active i,
+        .bottom-social-cluster .ctrl-btn:active i,
+        #btnReset i,
+        #btnThemeToggle:active i,
+        #btnInfoRsToggle:active i {
+            color: #0f172a !important;
+        }
+
+        .leaflet-control-zoom {
+            display: none !important;
+        }
+
+
+        body.detail-capsule-open .bottom-action-cluster {
+            opacity: 1 !important;
+            visibility: visible !important;
+            pointer-events: auto !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-end !important;
+            right: 14px !important;
+            top: var(--cluster-top, 50%) !important;
+            bottom: auto !important;
+            transform: none !important;
+            gap: 8px !important;
+            z-index: 999999 !important;
+        }
+        body.detail-capsule-open .floor-switch-track {
+            display: inline-flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            width: 36px !important;
+            min-width: 36px !important;
+            max-width: 36px !important;
+            background: #ffffff !important;
+            border: 1px solid rgba(203, 213, 225, 0.7) !important;
+            border-radius: 22px !important;
+            padding: 3px !important;
+            gap: 4px !important;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+            box-sizing: border-box !important;
+        }
+        body.detail-capsule-open .floor-switch-track .floor-btn {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 28px !important;
+            height: 28px !important;
+            padding: 0 !important;
+            border-radius: 14px !important;
+            background: transparent !important;
+            border: 1px solid transparent !important;
+            color: #64748b !important;
+            font-weight: 800 !important;
+            font-size: 0.63rem !important;
+            letter-spacing: -0.2px !important;
+            font-family: var(--font, 'Inter', sans-serif) !important;
+            cursor: pointer !important;
+            pointer-events: auto !important;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            white-space: nowrap !important;
+            box-sizing: border-box !important;
+        }
+        body.detail-capsule-open .floor-switch-track .floor-btn.active {
+            background: #f1f5f9 !important;
+            color: #0f172a !important;
+            font-weight: 800 !important;
+            border: 1px solid rgba(148, 163, 184, 0.6) !important;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+        }
+
+        [data-theme="dark"] body.detail-capsule-open .floor-switch-track {
+            background: #0f172a !important;
+            border: 1px solid rgba(255, 255, 255, 0.16) !important;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+        }
+        [data-theme="dark"] body.detail-capsule-open .floor-switch-track .floor-btn {
+            color: #94a3b8 !important;
+        }
+        [data-theme="dark"] body.detail-capsule-open .floor-switch-track .floor-btn.active {
+            background: #2563eb !important;
+            color: #ffffff !important;
+            border: 1px solid rgba(147, 197, 253, 0.4) !important;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35) !important;
+        }
+
+        /* Hide right-side buttons immediately without animation when autocomplete dropdown or full step list is open */
+        body.rp-ac-open .bottom-action-cluster,
+        body.rp-steps-open .bottom-action-cluster,
+        body.detail-capsule-open.rp-ac-open .bottom-action-cluster,
+        body.detail-capsule-open.rp-steps-open .bottom-action-cluster {
+            display: none !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            transition: none !important;
+        }
+
+        /* ============ APP PRELOADER ============ */
+        .app-preloader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8fafc;
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.7s;
+        }
+        [data-theme="dark"] .app-preloader {
+            background: #0f172a;
+        }
+        .app-preloader.loaded {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .preloader-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+        .preloader-spinner-wrap {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        /* Outer spinning arc */
+        .preloader-arc {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg,
+                #2563eb 0%,
+                #06b6d4 45%,
+                transparent 55%
+            );
+            animation: arcSpin 1s linear infinite;
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #fff calc(100% - 4px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #fff calc(100% - 4px));
+        }
+        /* Second counter-rotating arc (thinner, outer) */
+        .preloader-arc-2 {
+            inset: -8px;
+            background: conic-gradient(
+                from 180deg,
+                rgba(99, 102, 241, 0.5) 0%,
+                transparent 40%
+            );
+            animation-duration: 1.8s;
+            animation-direction: reverse;
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #fff calc(100% - 2px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #fff calc(100% - 2px));
+        }
+        [data-theme="dark"] .preloader-arc {
+            background: conic-gradient(
+                from 0deg,
+                #38bdf8 0%,
+                #818cf8 45%,
+                transparent 55%
+            );
+        }
+        [data-theme="dark"] .preloader-arc-2 {
+            background: conic-gradient(
+                from 180deg,
+                rgba(129, 140, 248, 0.5) 0%,
+                transparent 40%
+            );
+        }
+        @keyframes arcSpin {
+            to { transform: rotate(360deg); }
+        }
+        /* Icon sits centered */
+        .preloader-icon-frame {
+            position: relative;
+            z-index: 2;
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 24px rgba(37, 99, 235, 0.16);
+        }
+        [data-theme="dark"] .preloader-icon-frame {
+            background: #1e293b;
+            box-shadow: 0 4px 24px rgba(56, 189, 248, 0.2);
+        }
+        .preloader-icon-frame i {
+            font-size: 1.9rem;
+            color: #2563eb;
+        }
+        [data-theme="dark"] .preloader-icon-frame i {
+            color: #38bdf8;
+        }
+        /* Loading text */
+        .preloader-label {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #64748b;
+            letter-spacing: 0.2px;
+            margin: 0;
+        }
+        [data-theme="dark"] .preloader-label {
+            color: #94a3b8;
+        }
+        /* Animated dots */
+        .preloader-dots span {
+            animation: dotBlink 1.4s infinite;
+            opacity: 0;
+        }
+        .preloader-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .preloader-dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes dotBlink {
+            0%, 80%, 100% { opacity: 0; }
+            40% { opacity: 1; }
+        }
+
+        @media (min-width: 900px) {
+            .top-floating-stack {
+                top: 20px !important;
+                left: 50% !important;
+                transform: translateX(-50%) !important;
+                width: calc(100vw - 32px) !important;
+                max-width: 480px !important;
+                right: auto !important;
+            }
+            .bottom-action-cluster {
+                bottom: 24px !important;
+                right: 24px !important;
+                left: auto !important;
+                top: auto !important;
+                transform: none !important;
+            }
+            .mobile-detail-card {
+                bottom: 24px !important;
+                left: 50% !important;
+                transform: translateX(-50%) !important;
+                z-index: 3000 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============ APP PRELOADER ============ -->
+    <div id="appPreloader" class="app-preloader">
+        <div class="preloader-content">
+            <div class="preloader-spinner-wrap">
+                <div class="preloader-arc"></div>
+                <div class="preloader-arc preloader-arc-2"></div>
+                <div class="preloader-icon-frame">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                </div>
+            </div>
+            <p class="preloader-label">Menyiapkan Navigasi<span class="preloader-dots"><span>.</span><span>.</span><span>.</span></span></p>
+        </div>
+    </div>
+
+<div class="app-shell">
+
+    <!-- ============ PETA FULL-SCREEN ============ -->
+    <div id="map"></div>
+
+    <!-- ============ TOP FLOATING STACK (ROUTE PLANNER & QUICK CATEGORIES) ============ -->
+    <div class="top-floating-stack" id="topFloatingStack">
+        <!-- FLOATING ROUTE PLANNER (GOOGLE MAPS STYLE) -->
+        <div class="route-planner-panel" id="routePlannerPanel">
+            <div class="rp-header" id="rpHeader" role="button" tabindex="0" style="cursor: pointer;">
+                <img src="logo.jpg" alt="Logo RSUD" class="rp-logo">
+                <div class="rp-title-text-group">
+                    <div class="rp-title-main">Navigasi RSUD</div>
+                    <div class="rp-title-sub">H. Badaruddin Kasim Tabalong</div>
+                </div>
+                <button class="rp-toggle-btn" id="rpToggleBtn" aria-label="Minimize/Maximize">
+                    <i class="fa-solid fa-chevron-up"></i>
+                </button>
+            </div>
+            <div class="rp-body">
+                <div class="rp-side-indicators">
+                    <div class="google-my-location rp-indicator-start">
+                        <div class="g-dot-core"></div>
+                        <div class="g-dot-pulse"></div>
+                    </div>
+                    <div class="rp-indicator-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <div class="google-red-pin rp-indicator-end">
+                        <div class="g-pin-svg-wrap">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" style="display:block;">
+                                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="#ea4335"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="rp-fields">
+                    <div class="rp-field-row" id="rpStartRow">
+                        <input type="text" id="rpStartSelect" class="rp-select-display" placeholder="Pilih titik awal, atau klik peta..." autocomplete="off">
+                    </div>
+                    <div class="rp-field-row" id="rpEndRow">
+                        <input type="text" id="rpEndSelect" class="rp-select-display placeholder" placeholder="Pilih tujuan..." autocomplete="off">
+                    </div>
+                </div>
+                <div class="rp-actions-column">
+                    <button class="rp-swap-btn" id="rpSwapBtn" title="Tukar Rute">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M7 14V4M4 7l3-3 3 3" />
+                            <path d="M17 10v10M14 17l3 3 3-3" />
+                        </svg>
+                    </button>
+                    <button class="rp-close-btn" id="rpCloseBtn" title="Reset Rute">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <ul class="rp-autocomplete-list" id="rpAcList" style="display: none;"></ul>
+
+            <!-- TURN-BY-TURN STEP NAVIGATION GUIDANCE -->
+            <div class="rp-guidance-container" id="rpGuidanceContainer" style="display: none;">
+                <div class="rp-guidance-row">
+                    <!-- Main Active Step Card -->
+                    <div class="rp-active-step-card" id="rpActiveStepCard">
+                        <div class="rp-step-icon-wrap" id="rpStepIconWrap">
+                            <i class="fa-solid fa-location-dot" id="rpStepIcon"></i>
+                        </div>
+
+                        <div class="rp-step-text-content">
+                            <!-- Baris 1: Judul Instruksi Utama (Full Width) -->
+                            <div class="rp-step-title" id="rpStepText">Mulai Navigasi</div>
+
+                            <!-- Baris 2: Deskripsi Subteks Langkah -->
+                            <div class="rp-step-subtext" id="rpStepSubtext">Klik panah untuk menelusuri rute</div>
+
+                            <!-- Baris 3: Estimasi Badge (Kiri) + Dual Segmented Arrows (Kanan) -->
+                            <div class="rp-step-footer-row">
+                                <span class="rp-step-est-badge" id="rpStepEstBadge">
+                                    <i class="fa-solid fa-person-walking"></i>
+                                    <span id="rpTravelTime">1 mnt</span> • <span id="rpTravelDistance">32m</span>
+                                </span>
+
+                                <div class="rp-step-arrows-group">
+                                    <button class="rp-step-nav-btn" id="btnPrevStep" title="Sebelumnya" disabled>
+                                        <i class="fa-solid fa-chevron-left"></i>
+                                    </button>
+                                    <span class="rp-arrow-divider"></span>
+                                    <button class="rp-step-nav-btn" id="btnNextStep" title="Selanjutnya">
+                                        <i class="fa-solid fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- External Step Counter Card (Equal Height & Flush Alignment) -->
+                    <button class="rp-btn-toggle-steps-outer" id="btnToggleFullSteps" title="Lihat Detail Rute" aria-label="Lihat Detail Rute">
+                        <div class="rp-outer-count-wrap">
+                            <span class="rp-outer-count-label">RUTE</span>
+                            <span id="rpStepCounterNum" class="rp-outer-count-val">1/5</span>
+                        </div>
+                        <div class="rp-outer-detail-btn" id="rpOuterDetailBtn">
+                            <i class="fa-solid fa-list-ul" id="rpDetailToggleIcon"></i>
+                        </div>
+                    </button>
+
+                </div>
+
+                <!-- Expandable Full Step List -->
+                <div class="rp-full-step-list" id="rpFullStepList" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- GOOGLE MAPS STYLE QUICK CATEGORY BAR -->
+        <div class="quick-category-bar" id="quickCategoryBar">
+            <button class="quick-cat-chip" data-cat="poli">
+                <i class="fa-solid fa-stethoscope"></i> <span>Poli</span>
+            </button>
+            <button class="quick-cat-chip" data-cat="fasilitas">
+                <i class="fa-solid fa-building"></i> <span>Fasilitas</span>
+            </button>
+            <button class="quick-cat-chip" data-cat="layanan">
+                <i class="fa-solid fa-heart-pulse"></i> <span>Layanan</span>
+            </button>
+            <button class="quick-cat-chip" data-cat="toilet">
+                <i class="fa-solid fa-restroom"></i> <span>Toilet</span>
+            </button>
+            <button class="quick-cat-chip" data-cat="penunjang">
+                <i class="fa-solid fa-flask"></i> <span>Penunjang</span>
+            </button>
+            <button class="quick-cat-chip" data-cat="rawat_inap">
+                <i class="fa-solid fa-bed"></i> <span>Rawat Inap</span>
+            </button>
+            <button class="quick-cat-chip" data-cat="administrasi">
+                <i class="fa-solid fa-briefcase"></i> <span>Administrasi</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ============ BOTTOM-RIGHT ACTION CLUSTER (FLOOR SWITCH & RESET) ============ -->
+    <div class="bottom-action-cluster" id="bottomActionCluster">
+        <div class="floor-switch-track">
+            <button class="floor-btn active" data-floor="1" id="btnFloor1" aria-label="Lantai 1">
+                <span>Lt 1</span>
+            </button>
+            <button class="floor-btn" data-floor="2" id="btnFloor2" aria-label="Lantai 2">
+                <span>Lt 2</span>
+            </button>
+        </div>
+        <button class="ctrl-btn" id="btnReset" title="Zoom Out & Centering Peta" aria-label="Zoom Out Peta">
+            <i class="fa-solid fa-arrows-to-eye"></i>
+        </button>
+        <button class="ctrl-btn" id="btnThemeToggle" title="Ganti ke Dark Mode" aria-label="Toggle Dark Mode">
+            <i class="fa-solid fa-moon theme-icon"></i>
+        </button>
+    </div>
+
+    <!-- ============ BOTTOM-LEFT HOSPITAL INFO & SOCIAL MEDIA FAB ============ -->
+    <div class="bottom-social-cluster" id="bottomSocialCluster">
+        <button class="ctrl-btn" id="btnInfoRsToggle" title="Media Sosial & Website RSUD HBK" aria-label="Media Sosial & Website RSUD HBK">
+            <i class="fa-solid fa-share-nodes"></i>
+        </button>
+
+
+        <!-- Floating Info RS Popover Card -->
+        <div class="info-rs-popover" id="infoRsPopover" style="display: none;">
+            <div class="info-rs-header">
+                <div class="info-rs-section-title">Media Sosial & Website</div>
+                <button type="button" class="info-rs-close" id="btnCloseInfoRs" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="info-rs-body">
+                <div class="info-rs-links">
+
+                    <a href="https://rsudhbk.tabalongkab.go.id" target="_blank" rel="noopener noreferrer" class="info-rs-chip website">
+                        <i class="fa-solid fa-globe"></i>
+                        <span>Website Resmi</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square chip-arrow"></i>
+                    </a>
+                    <a href="https://www.instagram.com/rsudh.badaruddinkasim/" target="_blank" rel="noopener noreferrer" class="info-rs-chip instagram">
+                        <i class="fa-brands fa-instagram"></i>
+                        <span>Instagram</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square chip-arrow"></i>
+                    </a>
+                    <a href="https://www.youtube.com/@rsudbadaruddinkasim" target="_blank" rel="noopener noreferrer" class="info-rs-chip youtube">
+                        <i class="fa-brands fa-youtube"></i>
+                        <span>YouTube Channel</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square chip-arrow"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+    <!-- ============ MOBILE DETAIL CARD (FLOATING BOTTOM SHEET) ============ -->
+    <div class="mobile-detail-card" id="mobileDetailCard" style="display: none;"></div>
+
+</div><!-- /app-shell -->
+
+<!-- Leaflet.js -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<script src="js/data.js?v=1177"></script>
+<script src="js/router.js?v=1170"></script>
+<script src="js/state.js?v=1177"></script>
+<script src="js/map-init.js?v=1170"></script>
+<script src="js/icons.js?v=1170"></script>
+<script src="js/markers.js?v=1177"></script>
+<script src="js/navigation.js?v=1170"></script>
+<script src="js/route-planner.js?v=1170"></script>
+<script src="js/ui.js?v=1170"></script>
+<script src="js/theme.js?v=1170"></script>
+<!-- Fitur Terpisah: Modul Scan Barcode / QR Code Lokasi Pengunjung -->
+<script src="js/qr-location.js?v=1170"></script>
+<script src="js/app.js?v=1170"></script>
+<script src="js/dev-auth.js?v=1171"></script>
+<script src="js/dev.js?v=1177"></script>
+</body>
+</html>
+
+
